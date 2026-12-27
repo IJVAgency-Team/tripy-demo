@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Leads en vivo · Tripy · demo IJV</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400 800;font-display:swap;src:url(/assets/d8aeca813a9ab546-s.p.08ssgmy_tb90r.woff2) format("woff2")}
+:root{
+  --bg:#f6f8fc; --card:#fff; --ink:#141a2e; --soft:#5b6378; --line:#e4e8f2; --muted:#eef1f8;
+  --blue:#0c44fd; --blue-soft:#e8edff; --blue-deep:#0a2a8f;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+.top img{width:30px;height:30px;border-radius:8px}
+.top h1{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.top .sp{margin-left:auto}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--soft);background:#fff}
+.live i{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.live.ok i{background:#0a8f5b}.live.err i{background:#c2410c}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
+.switch input{width:36px;height:20px;appearance:none;background:#cbd2e3;border-radius:999px;position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
+.switch input:checked{background:var(--blue)}.switch input:checked::after{left:18px}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.kpi{padding:16px 18px;min-width:0}
+.kpi + .kpi{border-left:1px solid var(--line)}
+.kpi h2{font-size:13px;font-weight:700}
+.kpi .n{display:flex;align-items:baseline;gap:10px;margin-top:6px;flex-wrap:wrap}
+.kpi .n b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .n span{font-size:12px;font-weight:700;color:var(--blue-deep)}
+.kpi .ex{display:block;font-size:12px;color:var(--soft);margin-top:4px;min-height:18px}
+.kpi p{font-size:12px;color:var(--soft);margin-top:6px}
+
+.block{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:14px}
+.block > header{padding:14px 18px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.block h2{font-size:14.5px;font-weight:800}
+.block header small{color:var(--soft);font-size:12px}
+.funnel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 18px 16px}
+.stage{min-width:0;display:flex;flex-direction:column;gap:6px}
+.stage .rail{height:64px;background:var(--muted);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+.stage .rail div{width:100%;background:var(--blue);border-radius:8px 8px 0 0;transition:height .3s}
+.stage b{font-size:18px;font-variant-numeric:tabular-nums}
+.stage span{font-size:12px;color:var(--soft);line-height:1.3}
+
+.tools{display:flex;gap:8px;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line);align-items:center}
+.tools h2{margin-right:6px}
+.chipbtn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.chipbtn:hover{background:var(--muted)}
+.chipbtn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--muted);vertical-align:middle;overflow-wrap:anywhere;font-size:13.5px}
+th:first-child,td:first-child{padding-left:18px}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:var(--blue-soft)}
+tbody tr:last-child td{border-bottom:0}
+.who{font-weight:700;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+.sub{display:block;font-size:12px;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--muted);color:var(--ink);max-width:100%;line-height:1.6}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,#94a3b8);flex:none}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.tag.ex{border:1px dashed #b7c0d8;color:var(--soft)}
+.tag.new{background:var(--blue);color:#fff}
+.empty{padding:30px 18px;text-align:center;color:var(--soft)}
+.cards{display:none}
+.lc{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--muted);padding:13px 16px;cursor:pointer}
+.lc:last-child{border-bottom:0}
+.lc .l1{display:flex;justify-content:space-between;gap:10px}
+.lc{overflow-wrap:anywhere;min-width:0}
+.lc .l1 b{min-width:0}
+.lc .l1 > .sub{flex:none}
+.sum,.block{min-width:0}
+.lc .l2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@keyframes flash{0%{background:#ffe58a}100%{background:transparent}}
+.fresh{animation:flash 6s ease-out}
+@media (prefers-reduced-motion:reduce){.fresh{animation:none;background:#fff3c2}*{transition:none!important}}
+
+dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(440px,100%);max-width:100%;border:0;padding:0;background:#fff;color:var(--ink);box-shadow:-20px 0 50px -20px rgba(20,26,46,.35)}
+dialog::backdrop{background:rgba(20,26,46,.28)}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:18px 20px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.dh h2{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.x{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px;cursor:pointer}
+.db{padding:16px 20px 30px;display:grid;gap:16px}
+.next{border:1.5px solid var(--blue);background:var(--blue-soft);border-radius:14px;padding:12px 14px}
+.next h3,.sec h3{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-deep);margin-bottom:4px}
+.sec h3{color:var(--soft)}
+.next p{font-weight:600}
+dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;margin:0}
+dt{color:var(--soft)}
+dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.quote{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;font-size:13.5px;transition:.2s;max-width:calc(100% - 32px);width:max-content;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{color:var(--soft);font-size:12.5px;margin-top:14px}
+
+@media (max-width:900px){
+  .sum{grid-template-columns:1fr 1fr}
+  .kpi + .kpi{border-left:0}
+  .kpi:nth-child(even){border-left:1px solid var(--line)}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .funnel{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tablewrap{display:none}
+  .cards{display:block}
+}
+@media (max-width:520px){
+  main{padding:12px 12px 60px}
+  .top-in{padding:10px 12px;gap:8px}
+  .kpi{padding:12px 14px}
+  .kpi .n b{font-size:28px}
+  .tools{flex-wrap:nowrap;overflow-x:auto;padding:12px 14px}
+  .chipbtn{flex:none;min-height:44px}
+  .tools h2{display:none}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="/assets/icon.svg" alt="Tripy">
+  <h1>Leads en vivo</h1>
+  <span class="live" id="live" role="status"><i></i><span id="liveTxt">Conectando…</span></span>
+  <span class="sp"></span>
+  <label class="switch"><input type="checkbox" id="showEx" checked> Mostrar ejemplos</label>
+</div></div>
+
+<main>
+  <section class="sum" id="sum" aria-label="Resumen"></section>
+
+  <section class="block" aria-labelledby="fTitle">
+    <header><h2 id="fTitle">En qué etapa está cada lead</h2><small id="fNote"></small></header>
+    <div class="funnel" id="funnel"></div>
+  </section>
+
+  <section class="block" aria-labelledby="lTitle">
+    <div class="tools"><h2 id="lTitle">Leads</h2><div id="filters" style="display:contents" role="group" aria-label="Filtrar por perfil"></div></div>
+    <div class="tablewrap">
+      <table>
+        <colgroup><col style="width:24%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:20%"><col style="width:12%"></colgroup>
+        <thead><tr><th>Chofer</th><th>Perfil</th><th>Prioridad</th><th>Permiso</th><th>Etapa</th><th>Último</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+  <p class="foot">Ordenados por prioridad y luego por lo más reciente. Los leads marcados «Ejemplo» son inventados para la demo y no cuentan como resultados.</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dh"><div><h2 id="dName"></h2><span class="sub" id="dSub"></span></div><button class="x" type="button" id="close" aria-label="Cerrar">×</button></div>
+  <div class="db" id="dBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/config.js"></script>
+<script src="/demo-vivo.js"></script>
+<script src="/shared.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var VIVO = window.DemoVivo || null;
+var CFG = window.IJV_DEMO || {};
+var T = window.TRIPY || {};
+/* Respaldo por si shared.js no está: mismas etiquetas y reglas. */
+var LAB = (T.etiquetas) || {
+  perfil:{apps:'Solo Uber/Lyft',hybrid:'Apps y privados',private:'Viajes privados',company:'Trabaja para empresa',fleet:'Flota',passenger:'Pasajero',unknown:'Por saber'},
+  permiso:{yes:'Con permiso',no:'Sin permiso',unsure:'No está seguro',unknown:'Por saber'},
+  etapa:{talking:'Conversando',preview_sent:'Vista previa enviada',trial_link:'Enlace de prueba',call_link:'Enlace para llamada',nurture:'Seguir más adelante',not_fit:'No califica'}
+};
+var COL = (T.colores) || {
+  perfil:{apps:'#7b8794',hybrid:'#0c44fd',private:'#0a8f5b',company:'#7a4fd6',fleet:'#c2410c',passenger:'#64748b',unknown:'#94a3b8'},
+  permiso:{yes:'#0a8f5b',no:'#c2410c',unsure:'#b7791f',unknown:'#94a3b8'},
+  etapa:{talking:'#0c44fd',preview_sent:'#4f6bed',trial_link:'#0a8f5b',call_link:'#c2410c',nurture:'#b7791f',not_fit:'#64748b'},
+  prioridad:{Alta:'#0a8f5b',Media:'#0c44fd',Baja:'#b7791f','No aplica':'#64748b','Por definir':'#94a3b8'}
+};
+var RANGO = {'Alta':0,'Media':1,'Por definir':2,'Baja':3,'No aplica':4};
+var ETAPAS = ['talking','preview_sent','trial_link','call_link','nurture','not_fit'];
+var PERFILES = ['all','private','hybrid','company','apps','fleet','passenger','unknown'];
+var CAMPOS = ['perfil','permiso','pais','ciudad','auto','viajes','etapa','nombre','nota'];
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function prioridad(f){
+  if(T.prioridad) return T.prioridad(f);
+  var p = f.perfil;
+  if(p === 'passenger') return 'No aplica';
+  if(f.permiso === 'no') return 'Baja';
+  if(p === 'private' || p === 'fleet') return 'Alta';
+  if(p === 'hybrid' || p === 'company') return 'Media';
+  return p === 'apps' ? 'Baja' : 'Por definir';
+}
+function ficha(x){
+  if(typeof x === 'string'){ try{ x = JSON.parse(x); }catch(e){ x = null; } }
+  x = x && typeof x === 'object' ? x : {};
+  var o = {};
+  CAMPOS.forEach(function(k){ var v = x[k]; o[k] = v == null || typeof v === 'object' ? '' : String(v).slice(0, k === 'nota' ? 160 : 60); });
+  return o;
+}
+function fusion(a, b){
+  var out = {}; CAMPOS.forEach(function(k){ out[k] = a[k]; if(b[k] && !((k === 'perfil' || k === 'permiso') && b[k] === 'unknown' && a[k])) out[k] = b[k]; });
+  return out;
+}
+
+/* ---------- ejemplos (rotulados) ---------- */
+function ex(id, min, origen, ultimo, mensajes, f){ return {id:'ex-' + id, ejemplo:true, actualizado:new Date(Date.now() - min * 60000).toISOString(), origen:origen, ultimo:ultimo, mensajes:mensajes, ficha:ficha(f)}; }
+var EJEMPLOS = [
+  ex(1, 7, 'instagram', 'Yes I have my PCO licence. What does the plan cost?', 8, {nombre:'Priya',perfil:'private',permiso:'yes',pais:'UK',ciudad:'London',auto:'Mercedes E-Class',viajes:'60',etapa:'trial_link',nota:'Vive de privados; hoy reserva por llamadas.'}),
+  ex(2, 16, 'web', 'We have 6 drivers and take bookings by phone.', 6, {nombre:'Daniel',perfil:'fleet',permiso:'yes',pais:'US',ciudad:'Atlanta',etapa:'call_link',nota:'Flota de 6 choferes; reservas por teléfono.'}),
+  ex(3, 34, 'instagram', 'Send me the preview, riders always text me late.', 5, {nombre:'Marcus',perfil:'hybrid',permiso:'yes',pais:'US',ciudad:'Miami',auto:'Toyota Camry',viajes:'15',etapa:'preview_sent',nota:'Uber más privados por texto.'}),
+  ex(4, 52, 'instagram', 'I drive for a car company but want my own riders.', 4, {nombre:'Thandi',perfil:'company',permiso:'unsure',pais:'South Africa',ciudad:'Cape Town',etapa:'nurture',nota:'No sabe si necesita otro permiso.'}),
+  ex(5, 75, 'instagram', 'Just Uber for now. What is this?', 3, {nombre:'Kevin',perfil:'apps',permiso:'no',pais:'US',ciudad:'Los Angeles',auto:'Kia Optima',etapa:'nurture',nota:'Sin permiso todavía.'}),
+  ex(6, 96, 'web', 'I text prices by hand every time.', 2, {nombre:'Ahmed',perfil:'hybrid',permiso:'unknown',pais:'Canada',ciudad:'Toronto',etapa:'talking',nota:'Falta ciudad y auto para la vista previa.'}),
+  ex(7, 140, 'instagram', 'Can you book me a ride to the airport?', 2, {nombre:'Sofia',perfil:'passenger',etapa:'not_fit',nota:'Buscaba un viaje.'}),
+  ex(8, 190, 'instagram', 'Full time private, 40 rides a month.', 4, {nombre:'James',perfil:'private',permiso:'yes',pais:'UK',ciudad:'Manchester',auto:'Skoda Superb',viajes:'40',etapa:'preview_sent',nota:'Pidió ver precios de traslados al aeropuerto.'})
+];
+
+/* ---------- estado ---------- */
+var st = {filtro:'all', ej:true, remotos:[], lista:[], sel:null, nuevos:{}, vistos:null, base:false, firma:''};
+try{ st.ej = localStorage.getItem('tripy:ejemplos') !== '0'; }catch(e){}
+$('showEx').checked = st.ej;
+
+/* El feed manda ids opacos; el simulador guarda el sessionId crudo: se junta por el mismo hash. */
+var cacheId = {};
+function clave(id){
+  id = String(id);
+  if(/^o_[0-9a-f]{24}$/.test(id) || !(window.crypto && crypto.subtle)) return Promise.resolve(id);
+  if(cacheId[id]) return Promise.resolve(cacheId[id]);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode('ijv-demo-vivo:' + id)).then(function(b){
+    cacheId[id] = 'o_' + Array.from(new Uint8Array(b)).map(function(x){ return (x < 16 ? '0' : '') + x.toString(16); }).join('').slice(0, 24);
+    return cacheId[id];
+  });
+}
+function normalizar(x){
+  if(!x || !x.id || /^eval_/.test(x.id)) return null;
+  var f = ficha(x.ficha);
+  if(!f.nombre && x.nombre && !/contacto en vivo/i.test(x.nombre)) f.nombre = String(x.nombre).slice(0, 60);
+  if(!f.etapa && ETAPAS.indexOf(x.etapa) > -1) f.etapa = x.etapa;
+  // «sim-…» son los casos con guion del simulador: se muestran como ejemplo y no cuentan como en vivo.
+  var guion = /^sim-/.test(x.id);
+  if(guion && !Number(x.mensajes) && !f.perfil) return null;
+  return {ejemplo:guion, id:String(x.id), origen:String(x.origen || ''), ultimo:String(x.ultimo || '').slice(0, 140), mensajes:Number(x.mensajes) || 0, actualizado:String(x.actualizado || ''), ficha:f};
+}
+function ms(l){ var t = Date.parse(l.actualizado); return isFinite(t) ? t : 0; }
+function locales(){ try{ return VIVO ? VIVO.leer() : []; }catch(e){ return []; } }
+
+var turno = 0;
+function mezclar(){
+  var mio = ++turno;
+  var todos = st.remotos.concat(locales()).map(normalizar).filter(Boolean);
+  Promise.all(todos.map(function(l){ return clave(l.id); })).then(function(ks){
+    if(mio !== turno) return;
+    var por = {};
+    todos.forEach(function(l, i){
+      var k = ks[i], p = por[k];
+      if(!p){ l.clave = k; por[k] = l; return; }
+      var nuevo = ms(l) > ms(p) ? l : p, viejo = nuevo === l ? p : l;
+      por[k] = {clave:k, ejemplo:p.ejemplo, id:p.id, origen:nuevo.origen || viejo.origen, ultimo:nuevo.ultimo || viejo.ultimo,
+        mensajes:Math.max(l.mensajes, p.mensajes), actualizado:nuevo.actualizado, ficha:fusion(viejo.ficha, nuevo.ficha)};
+    });
+    st.lista = Object.keys(por).map(function(k){ return por[k]; });
+    detectarNuevos();
+    pintar();
+  });
+}
+function detectarNuevos(){
+  if(st.vistos === null){                   // lo que ya estaba al abrir no se resalta como nuevo
+    if(!st.base) return;
+    st.vistos = {}; st.lista.forEach(function(l){ st.vistos[l.clave] = 1; });
+    return;
+  }
+  var llegaron = st.lista.filter(function(l){ return !st.vistos[l.clave]; });
+  llegaron.forEach(function(l){ st.vistos[l.clave] = 1; st.nuevos[l.clave] = Date.now(); });
+  if(llegaron.length){
+    toast('Entró un lead nuevo: ' + (llegaron[0].ficha.nombre || 'sin nombre todavía'));
+    setTimeout(function(){ llegaron.forEach(function(l){ delete st.nuevos[l.clave]; }); st.firma = ''; pintar(); }, 12000);
+  }
+}
+var tt;
+function toast(m){ var e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ e.classList.remove('on'); }, 4200); }
+
+/* ---------- pintar ---------- */
+function deEjemplo(){ return EJEMPLOS.concat(st.lista.filter(function(l){ return l.ejemplo; })); }
+function vivos(){ return st.lista.filter(function(l){ return !l.ejemplo; }); }
+function visibles(){ return vivos().concat(st.ej ? st.lista.filter(function(l){ return l.ejemplo; }) : []).concat(st.ej ? EJEMPLOS.map(function(e){ e.clave = e.id; return e; }) : []); }
+function nombreDe(l){ return l.ficha.nombre || 'Contacto en vivo'; }
+function origenDe(l){ return /insta|^sim/i.test(l.origen) || /^sim/i.test(l.id) ? 'Instagram' : 'Web'; }
+function hace(l){
+  if(!ms(l)) return '—';
+  var m = Math.max(0, Math.round((Date.now() - ms(l)) / 60000));
+  return m < 1 ? 'ahora' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d';
+}
+function chip(tipo, v){
+  var label = tipo === 'prioridad' ? v : (LAB[tipo][v] || (v ? v : 'Por saber'));
+  var c = (COL[tipo] || {})[v] || '#94a3b8';
+  return '<span class="chip" style="--c:' + esc(c) + '">' + esc(label) + '</span>';
+}
+function marcas(l){ return (l.ejemplo ? '<span class="tag ex">Ejemplo</span>' : '') + (st.nuevos[l.clave] ? '<span class="tag new">Nuevo</span>' : ''); }
+
+var KPIS = [
+  {t:'Leads', d:'Conversaciones que entraron.', f:function(){ return true; }},
+  {t:'Listos para prueba', d:'Chofer con permiso y vista previa o enlace de prueba.', f:function(f){ return f.permiso === 'yes' && ['fleet','passenger'].indexOf(f.perfil) < 0 && (f.etapa === 'preview_sent' || f.etapa === 'trial_link'); }},
+  {t:'Sin permiso claro', d:'Dijeron que no o no están seguros. No se les empuja la venta.', f:function(f){ return f.permiso === 'no' || f.permiso === 'unsure'; }},
+  {t:'Flotas por llamar', d:'Empresas con varios choferes. Las toma una persona.', f:function(f){ return f.perfil === 'fleet' && f.etapa !== 'not_fit'; }}
+];
+function pintarResumen(){
+  $('sum').innerHTML = KPIS.map(function(k){
+    var vivo = vivos().filter(function(l){ return k.f(l.ficha); }).length;
+    var ejm = deEjemplo().filter(function(l){ return k.f(l.ficha); }).length;
+    return '<div class="kpi"><h2>' + k.t + '</h2><div class="n"><b>' + vivo + '</b><span>en vivo</span></div><span class="ex">' + (st.ej ? '+ ' + ejm + ' de ejemplo, aparte' : '') + '</span><p>' + k.d + '</p></div>';
+  }).join('');
+  var etapas = ETAPAS.map(function(e){
+    var v = vivos().filter(function(l){ return (l.ficha.etapa || 'talking') === e; }).length;
+    var x = st.ej ? deEjemplo().filter(function(l){ return l.ficha.etapa === e; }).length : 0;
+    return {e:e, v:v, x:x};
+  });
+  var max = Math.max.apply(null, etapas.map(function(s){ return s.v + s.x; }).concat([1]));
+  $('funnel').innerHTML = etapas.map(function(s){
+    return '<div class="stage" title="' + esc(LAB.etapa[s.e]) + '"><b>' + (s.v + s.x) + '</b><div class="rail"><div style="height:' + Math.round((s.v + s.x) / max * 100) + '%"></div></div><span>' + esc(LAB.etapa[s.e]) + (st.ej ? '<br>' + s.v + ' en vivo' : '') + '</span></div>';
+  }).join('');
+  $('fNote').textContent = st.ej ? 'Incluye ejemplos; debajo de cada barra, lo que es en vivo.' : 'Solo conversaciones en vivo.';
+}
+function pintarFiltros(){
+  var all = visibles();
+  $('filters').innerHTML = PERFILES.map(function(p){
+    var n = p === 'all' ? all.length : all.filter(function(l){ return (l.ficha.perfil || 'unknown') === p; }).length;
+    if(p !== 'all' && !n && st.filtro !== p) return '';
+    return '<button type="button" class="chipbtn" data-p="' + p + '" aria-pressed="' + (st.filtro === p) + '">' + esc(p === 'all' ? 'Todos' : LAB.perfil[p]) + ' ' + n + '</button>';
+  }).join('');
+}
+function pintar(){
+  var lista = visibles().filter(function(l){ return st.filtro === 'all' || (l.ficha.perfil || 'unknown') === st.filtro; });
+  lista.sort(function(a, b){ return (RANGO[prioridad(a.ficha)] - RANGO[prioridad(b.ficha)]) || (ms(b) - ms(a)); });
+  var firma = JSON.stringify([st.filtro, st.ej, st.nuevos, lista.map(function(l){ return [l.clave, l.ficha, l.ultimo, l.mensajes, hace(l)]; })]);
+  if(firma === st.firma) return;
+  st.firma = firma;
+  var foco = document.activeElement && document.activeElement.getAttribute('data-k');
+  var fp = document.activeElement && document.activeElement.getAttribute('data-p');
+  pintarResumen(); pintarFiltros();
+  var fresco = function(l){ return st.nuevos[l.clave] ? ' fresh' : ''; };
+  $('rows').innerHTML = lista.map(function(l){
+    var f = l.ficha;
+    return '<tr class="' + fresco(l) + (st.sel === l.clave ? ' sel' : '') + '" data-k="' + esc(l.clave) + '"><td><button type="button" class="who" data-k="' + esc(l.clave) + '">' + esc(nombreDe(l)) + '</button>' + marcas(l) +
+      '<span class="sub">' + esc([f.ciudad, origenDe(l)].filter(Boolean).join(' · ')) + '</span></td><td>' + chip('perfil', f.perfil || 'unknown') + '</td><td>' + chip('prioridad', prioridad(f)) +
+      '</td><td>' + chip('permiso', f.permiso || 'unknown') + '</td><td>' + chip('etapa', f.etapa || 'talking') + '</td><td><span class="sub">' + esc(hace(l)) + '</span></td></tr>';
+  }).join('');
+  $('cards').innerHTML = lista.map(function(l){
+    var f = l.ficha;
+    return '<button type="button" class="lc' + fresco(l) + '" data-k="' + esc(l.clave) + '"><span class="l1"><b>' + esc(nombreDe(l)) + marcas(l) + '</b><span class="sub">' + esc(hace(l)) + '</span></span><span class="sub">' + esc([f.ciudad, origenDe(l), LAB.perfil[f.perfil || 'unknown']].filter(Boolean).join(' · ')) +
+      '</span><span class="l2">' + chip('prioridad', prioridad(f)) + chip('permiso', f.permiso || 'unknown') + chip('etapa', f.etapa || 'talking') + '</span></button>';
+  }).join('');
+  $('empty').hidden = !!lista.length;
+  $('empty').textContent = st.filtro === 'all' ? 'Todavía no hay conversaciones. Escribe en el simulador de Instagram y aparecerá aquí sola.' : 'No hay leads con ese perfil.';
+  if(foco){ var b = document.querySelector((matchMedia('(max-width:900px)').matches ? '.lc' : '.who') + '[data-k="' + CSS.escape(foco) + '"]'); if(b) b.focus(); }
+  if(fp){ var c = document.querySelector('[data-p="' + CSS.escape(fp) + '"]'); if(c) c.focus(); }
+  if($('dlg').open) pintarDetalle();
+}
+
+/* ---------- detalle y siguiente paso ---------- */
+function siguiente(l){
+  var f = l.ficha, e = f.etapa || 'talking';
+  var viejo = origenDe(l) === 'Instagram' && ms(l) && Date.now() - ms(l) > 86400000;
+  if(f.perfil === 'passenger') return 'No es un chofer. Cerrar con amabilidad: Tripy es software para choferes y no reserva viajes.';
+  if(e === 'not_fit') return 'Cerrar. No insistir.';
+  if(f.perfil === 'fleet') return (e === 'call_link' ? 'Ya tiene el enlace para agendar. Revisa si reservó la llamada.' : 'Que una persona lo llame: confirma cuántos choferes tiene y cómo reciben las reservas.') + (viejo ? ' Pasaron más de 24 h: ya no se le puede escribir primero en Instagram.' : '');
+  if(f.permiso === 'no') return 'No empujar la venta. El primer paso es su permiso o licencia; invítalo a volver cuando lo tenga.';
+  if(f.permiso === 'unsure') return 'Que confirme con la autoridad de su ciudad antes de ofrecerle la prueba. Sin asesoría legal.';
+  if(viejo) return 'Pasaron más de 24 h: ya no se le puede escribir primero en Instagram. Esperar a que vuelva.';
+  if(e === 'trial_link') return 'Tiene el enlace de prueba. Revisa si inició los 7 días; si no, un solo seguimiento dentro de las 24 h.';
+  if(e === 'nurture') return 'Dejar en seguimiento, sin insistir.';
+  if(e === 'preview_sent') return f.permiso === 'yes' ? 'Enviarle el enlace de prueba, avisando que son 7 días gratis y pide tarjeta.' : 'Preguntar si ya tiene el permiso o la licencia que exige su ciudad.';
+  if(!f.perfil || f.perfil === 'unknown') return 'Averiguar cómo maneja hoy: solo apps, apps y privados, solo privados o para una empresa.';
+  if(!f.ciudad || !f.auto) return 'Pedir nombre, ciudad y auto para armar su vista previa.';
+  return 'Enviarle la vista previa de su página.';
+}
+function actual(){ return visibles().filter(function(l){ return l.clave === st.sel; })[0]; }
+function pintarDetalle(){
+  var l = actual();
+  if(!l){ return; }
+  var f = l.ficha;
+  $('dName').innerHTML = esc(nombreDe(l)) + marcas(l);
+  $('dSub').textContent = [origenDe(l), hace(l), l.mensajes ? l.mensajes + ' mensajes' : ''].filter(Boolean).join(' · ');
+  var filas = [['Cómo maneja', LAB.perfil[f.perfil || 'unknown']], ['Prioridad', prioridad(f)], ['Permiso', LAB.permiso[f.permiso || 'unknown']],
+    ['Etapa', LAB.etapa[f.etapa || 'talking']], ['Ciudad', [f.ciudad, f.pais].filter(Boolean).join(', ')], ['Auto', f.auto], ['Viajes al mes', f.viajes]];
+  var params = [['n', f.nombre], ['city', f.ciudad], ['car', f.auto]].filter(function(p){ return p[1]; }).map(function(p){ return p[0] + '=' + encodeURIComponent(p[1].replace(/\s+/g, '-')); }).join('&');
+  $('dBody').innerHTML = '<div class="next"><h3>Siguiente paso sugerido</h3><p>' + esc(siguiente(l)) + '</p></div>' +
+    '<div class="sec"><h3>Lo que entendió el agente</h3><dl>' + filas.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + esc(r[1] || '—') + '</dd>'; }).join('') + '</dl></div>' +
+    (f.nota ? '<div class="sec"><h3>Nota para el equipo</h3><div class="quote">' + esc(f.nota) + '</div></div>' : '') +
+    (l.ultimo ? '<div class="sec"><h3>Último mensaje</h3><div class="quote">' + esc(l.ultimo) + '</div></div>' : '') +
+    (['passenger','fleet'].indexOf(f.perfil) < 0 && f.nombre ? '<div><a class="btn" href="/preview' + (params ? '#' + esc(params) : '') + '" target="_blank" rel="noopener">Abrir su vista previa</a></div>' : '');
+}
+function abrir(k){
+  st.sel = k; pintarDetalle();
+  if(!$('dlg').open) $('dlg').showModal();
+  st.firma = ''; pintar();
+}
+document.addEventListener('click', function(e){
+  var p = e.target.closest('[data-p]');
+  if(p){ st.filtro = p.getAttribute('data-p'); pintar(); return; }
+  var k = e.target.closest('[data-k]');
+  if(k) abrir(k.getAttribute('data-k'));
+});
+$('close').addEventListener('click', function(){ $('dlg').close(); });
+$('dlg').addEventListener('click', function(e){ if(e.target === $('dlg')) $('dlg').close(); });
+$('dlg').addEventListener('close', function(){ st.sel = null; st.firma = ''; pintar(); });
+$('showEx').addEventListener('change', function(){
+  st.ej = this.checked;
+  try{ localStorage.setItem('tripy:ejemplos', st.ej ? '1' : '0'); }catch(e){}
+  pintar();
+});
+
+/* ---------- conexión en vivo ---------- */
+var feed = CFG.feed || '', fallos = 0, timer = null;
+function estado(cls, txt){ $('live').className = 'live ' + cls; $('liveTxt').textContent = txt; }
+function sondear(){
+  clearTimeout(timer);
+  if(!feed || document.hidden) return;
+  fetch(feed, {credentials:'omit', cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+    .then(function(j){
+      if(!j || !Array.isArray(j.leads)) throw new Error('forma');
+      fallos = 0; st.remotos = j.leads.slice(0, 200);
+      estado('ok', 'En vivo'); st.base = true; mezclar();
+    })
+    .catch(function(){ fallos++; estado('err', 'Sin conexión, reintentando'); })
+    .then(function(){ timer = setTimeout(sondear, fallos ? Math.min(4000 * Math.pow(2, fallos), 60000) : 4000); });
+}
+if(VIVO){
+  VIVO.configurar({feedUrl:'', panelUrl:''});   // el sondeo lo hace este panel: necesita la ficha completa
+  VIVO.suscribir(function(){ mezclar(); });
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) sondear(); });
+window.addEventListener('storage', function(){ mezclar(); });
+if(!feed) st.base = true;
+mezclar();
+if(feed) sondear();
+else estado('', VIVO ? 'Solo este navegador' : 'Sin conexión: solo ejemplos');
+setInterval(pintar, 30000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Propuesta para Tripy · IJV</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Fraunces";font-weight:600;font-display:swap;src:url(/assets/77325a6a4c36b5c4-s.p.0_0ql_rrmos9c.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400 800;font-display:swap;src:url(/assets/d8aeca813a9ab546-s.p.08ssgmy_tb90r.woff2) format("woff2")}
+:root{
+  --paper:#fff; --ink:#141a2e; --soft:#535b70; --line:#e3e7f2; --blue:#0c44fd; --blue-deep:#0a2a8f; --tint:#eef2ff; --yellow:#ffd23f; --yellow-deep:#d9ab17;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;margin:0;line-height:1.12}
+p{margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.in{max-width:880px;margin:0 auto;padding:0 22px}
+.head{background:var(--tint);padding:22px 0 46px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand span{margin-left:auto;font-weight:600;font-size:13px;color:var(--soft)}
+h1{font-size:clamp(34px,6.4vw,58px);margin-top:42px;max-width:15ch}
+.head p.lead{font-size:clamp(17px,2.4vw,20px);color:var(--soft);margin-top:16px;max-width:52ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+.btn.main{background:var(--yellow);border-color:var(--yellow);color:var(--ink);box-shadow:0 4px 0 var(--yellow-deep)}
+.btn:hover{filter:brightness(1.03)}
+
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(26px,3.8vw,34px);margin-bottom:14px}
+h3{font-size:20px;margin-bottom:10px}
+.intro{color:var(--soft);max-width:62ch;margin-bottom:24px}
+
+.chart{display:grid;gap:12px;margin:8px 0 8px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.row span{font-weight:700;font-size:14px}
+.track{display:flex;align-items:center;gap:10px;min-width:0}
+.fill{height:40px;border-radius:0 10px 10px 0;background:var(--blue);flex:none}
+.row.a .fill{background:#b9c6ef}
+.track b{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.small{font-size:13.5px;color:var(--soft)}
+.callout{border-left:5px solid var(--yellow);padding:4px 0 4px 18px;margin:28px 0;font-family:var(--serif);font-size:clamp(20px,3vw,26px);line-height:1.35}
+.points{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.points li{position:relative;padding-left:22px}
+.points li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:3px;background:var(--blue)}
+
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.col{padding:22px;min-width:0}
+.col + .col{background:var(--tint);border-left:1px solid var(--line)}
+.col h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.flow{list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{counter-increment:s;position:relative;padding:0 0 16px 38px;font-size:15px}
+.flow li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#e7e9f0;color:var(--soft)}
+.col + .col .flow li::before{background:var(--blue);color:#fff}
+.flow li::after{content:"";position:absolute;left:12.5px;top:28px;bottom:2px;width:1.5px;background:#d5daea}
+.flow li:last-child{padding-bottom:0}.flow li:last-child::after{display:none}
+.dm{margin-top:22px;max-width:440px}
+.dm p.bubble{background:#eef0f4;border-radius:20px 20px 20px 6px;padding:14px 16px;font-size:15px;white-space:pre-line}
+.replies{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.replies span{border:1.5px solid var(--blue);color:var(--blue);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);padding:0 12px 10px 0;border-bottom:2px solid var(--ink)}
+td{vertical-align:top;padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
+td b{display:block}
+td small{display:block;color:var(--soft);font-size:13px}
+
+.shot{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:32px;align-items:center}
+.mock{border:8px solid var(--ink);border-radius:32px;overflow:hidden;background:#f7f8fb;width:100%;max-width:250px;justify-self:center}
+.mock .t{background:var(--blue);color:#fff;padding:18px 16px 34px}
+.mock .t b{display:block;font:600 24px var(--serif)}
+.mock .t small{opacity:.85}
+.mock .c{margin:-20px 12px 12px;background:#fff;border-radius:16px;padding:14px;border:1px solid var(--line)}
+.mock .c span{display:block;font-size:12px;color:var(--soft)}
+.mock .p{margin-top:10px;background:var(--ink);color:var(--yellow);border-radius:12px;padding:8px 12px;font:600 30px var(--serif)}
+
+.funnel{list-style:none;margin:0;padding:0;counter-reset:m}
+.funnel li{display:grid;grid-template-columns:44px minmax(0,190px) minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);counter-increment:m;align-items:baseline}
+.funnel li::before{content:counter(m);font:600 26px var(--serif);color:var(--blue)}
+.funnel span{color:var(--soft);font-size:14.5px}
+.math{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.math div{border-top:3px solid var(--blue);padding-top:12px}
+.math b{display:block;font:600 clamp(24px,3.2vw,32px)/1.1 var(--serif)}
+.math span{color:var(--soft);font-size:14px}
+.price{background:var(--ink);color:#fff;border-radius:22px;padding:30px}
+.price h2{margin:0 0 6px}
+.price p{color:#c9d1ee}
+.end{padding:40px 0 56px}
+.end .small{margin-top:26px}
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding:38px 0}
+  .versus{grid-template-columns:1fr}
+  .col + .col{border-left:0;border-top:1px solid var(--line)}
+  .row{grid-template-columns:82px minmax(0,1fr);gap:10px}
+  .shot{grid-template-columns:1fr}
+  .math{grid-template-columns:1fr}
+  .funnel li{grid-template-columns:34px minmax(0,1fr)}
+  .funnel li span{grid-column:2}
+  table,tbody,tr,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tr{border-top:2px solid var(--ink);padding:12px 0}
+  td{border:0;padding:3px 0}
+  td[data-l]::before{content:attr(data-l) ": ";font-weight:800;font-size:13px;color:var(--blue-deep)}
+  .btns .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="head"><div class="in">
+  <div class="brand"><img src="/assets/icon.svg" alt="">Tripy<span>Propuesta de IJV · diciembre 2026</span></div>
+  <h1>Que cada «drive» reciba su propia página, no un link</h1>
+  <p class="lead">Santiago, tus reels prometen mostrarle a cada chofer una demo de su página. Proponemos un asistente en Instagram y en tu web que converse, entienda cómo maneja y se la arme en el DM.</p>
+  <nav class="btns" aria-label="Probar la demo">
+    <a class="btn main" href="/instagram">Probar el DM</a>
+    <a class="btn" href="/preview#n=Marcus&amp;city=Miami&amp;car=Toyota-Camry">Ver la vista previa</a>
+    <a class="btn" href="/panel">Ver el panel</a>
+    <a class="btn" href="/">Ver la web con el chat</a>
+  </nav>
+</div></header>
+
+<main class="in">
+  <section aria-labelledby="s1">
+    <h2 id="s1">Lo que vimos en tu ManyChat</h2>
+    <p class="intro">Este es el primer DM, según tu captura del 27 de diciembre.</p>
+    <div class="chart" role="img" aria-label="Primer DM: 84 enviados, 17.9 por ciento abiertos, 14.3 por ciento con clic">
+      <div class="row a"><span>Enviados</span><div class="track"><div class="fill" style="width:calc((100% - 70px))"></div><b>84</b></div></div>
+      <div class="row"><span>Abiertos</span><div class="track"><div class="fill" style="width:calc((100% - 70px) * .179)"></div><b>17.9%</b></div></div>
+      <div class="row"><span>Con clic</span><div class="track"><div class="fill" style="width:calc((100% - 70px) * .143)"></div><b>14.3%</b></div></div>
+    </div>
+    <p class="callout">La fuga está en la apertura, no en el botón. Unos 8 de cada 10 que abren hacen clic.</p>
+    <ul class="points">
+      <li>Quieres pasar de 20% de clic. Con 17.9% de apertura no se puede: <strong>hay que cambiar la primera línea del DM</strong>.</li>
+      <li>El texto del primer DM y el de la rama «I drive Uber/Lyft» es el mismo. Quien toca el botón (13%) lee otra vez lo que ya leyó.</li>
+      <li>El seguimiento de las 20 horas se abre más (61 enviados, 57.4% abiertos, 9.8% con clic). «I got stuck» y «Still thinking» solo avisan por correo.</li>
+    </ul>
+    <p class="small" style="margin-top:18px">Ojo: la muestra es chica y las ramas vienen de versiones distintas (103 enviados en una rama contra 84 en el primer DM). Tómalo como pista, no como conclusión.</p>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">Hoy y lo que proponemos</h2>
+    <div class="versus">
+      <div class="col">
+        <h3>Hoy</h3>
+        <ol class="flow">
+          <li>Comentan «drive» en el reel.</li>
+          <li>Les llega un DM fijo con 3 botones.</li>
+          <li>Cualquier botón los manda a la página general.</li>
+          <li>A las 20 horas, otro mensaje con botones.</li>
+          <li>Si se traban, el equipo recibe un correo.</li>
+        </ol>
+      </div>
+      <div class="col">
+        <h3>Propuesto</h3>
+        <ol class="flow">
+          <li>Comentan «drive» en el reel.</li>
+          <li>El asistente se presenta y pregunta cómo maneja hoy.</li>
+          <li>Conversa uno o dos turnos según la respuesta.</li>
+          <li>Arma la vista previa con su nombre, ciudad y auto.</li>
+          <li>Ofrece la prueba gratis, o una llamada si es flota.</li>
+          <li>Un solo seguimiento, a las 20 horas.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="dm">
+      <h3>El nuevo primer mensaje</h3>
+      <p class="bubble" lang="en">Hey Marcus, want to see your own booking page? 🚗
+I'm Tripy's AI assistant, I can put a preview together right here. First, how do you drive today?</p>
+      <div class="replies" lang="en"><span>Uber/Lyft</span><span>Both apps and private</span><span>Private rides only</span><span>For a company</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">Cómo conversa con cada chofer</h2>
+    <p class="intro">El permiso o la licencia es requisito. Sin permiso no hay enlace de prueba: se le orienta y se le deja para más adelante.</p>
+    <table>
+      <thead><tr><th style="width:30%">Quién escribe</th><th>Camino</th><th style="width:30%">Cuándo pide el permiso</th></tr></thead>
+      <tbody>
+        <tr><td><b>Viajes privados</b><small>Tu estimación de cierre: 70 a 80%</small></td><td data-l="Camino">Directo al grano: menos ida y vuelta, sin reservas cruzadas, precio antes de confirmar. Prueba gratis pronto.</td><td data-l="Permiso">Junto con la vista previa, antes del enlace de prueba.</td></tr>
+        <tr><td><b>Apps y privados</b><small>Tu estimación de cierre: 30 a 40%</small></td><td data-l="Camino">Los pasajeros que piden su número y no reservan porque escribir es lento. Vista previa y prueba.</td><td data-l="Permiso">Junto con la vista previa.</td></tr>
+        <tr><td><b>Trabaja para una empresa</b><small>Tu estimación de cierre: 30 a 50%</small></td><td data-l="Camino">Armar su propia cartera al lado de ese trabajo. Vista previa y prueba.</td><td data-l="Permiso">Junto con la vista previa.</td></tr>
+        <tr><td><b>Solo Uber o Lyft</b><small>Curioso, prioridad baja</small></td><td data-l="Camino">Sin presión: le explica cómo un pasajero podría reservarle la próxima vez y le muestra la vista previa.</td><td data-l="Permiso">Antes de hablar de planes. Muchos no saben que lo necesitan.</td></tr>
+        <tr><td><b>Flota</b><small>La atiende una persona</small></td><td data-l="Camino">Pregunta cuántos choferes y cómo reciben reservas. Envía el enlace para agendar. No vende planes individuales.</td><td data-l="Permiso">Se revisa en la llamada.</td></tr>
+        <tr><td><b>Pasajero</b><small>Busca un viaje</small></td><td data-l="Camino">Le explica con amabilidad que Tripy es software para choferes y no reserva viajes.</td><td data-l="Permiso">No aplica.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">La vista previa que cumple tu promesa</h2>
+    <div class="shot">
+      <div>
+        <p class="intro">Tus reels dicen «Comment "drive" and we will show you a demo of your own booking website». Ahora sí la ve: su nombre, su ciudad y su auto, con el precio que sale de sus tarifas.</p>
+        <ul class="points">
+          <li>Puede cambiar tarifa base, precio por distancia y mínimo, y ver el precio moverse.</li>
+          <li>Tiene su tarjeta con QR y el botón para la prueba de 7 días.</li>
+          <li>Se rotula como ejemplo: no es su página publicada.</li>
+        </ul>
+        <div class="btns"><a class="btn" href="/preview#n=Marcus&amp;city=Miami&amp;car=Toyota-Camry">Abrir la de Marcus</a></div>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="t"><small>Private driver</small><b>Marcus</b><small>Miami · Toyota Camry</small></div>
+        <div class="c"><span>Airport → Downtown · sample trip</span><div class="p">$59.75</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s5">
+    <h2 id="s5">Lo que recibe tu equipo</h2>
+    <ul class="points">
+      <li><strong>Un panel en vivo.</strong> Cada persona entra con lo que el agente entendió: cómo maneja, ciudad, auto, permiso, etapa y el siguiente paso sugerido. Ordenado por prioridad.</li>
+      <li><strong>Las flotas, aparte.</strong> Aparecen marcadas para que alguien las llame. El aviso automático por correo lo dejamos listo al activar; en esta demo se ven en el panel.</li>
+    </ul>
+    <div class="btns"><a class="btn" href="/panel">Abrir el panel</a></div>
+  </section>
+
+  <section aria-labelledby="s6">
+    <h2 id="s6">Cómo lo mediríamos</h2>
+    <p class="intro">Cada paso se mide por perfil, y la primera línea del DM se prueba en dos versiones (A/B). No te prometemos un porcentaje de mejora: lo vamos a ver con tus datos.</p>
+    <ol class="funnel">
+      <li><b>Apertura</b><span>Cuántos abren el primer DM.</span></li>
+      <li><b>Respuesta</b><span>Cuántos contestan cómo manejan.</span></li>
+      <li><b>Vista previa enviada</b><span>Cuántos reciben la suya.</span></li>
+      <li><b>Clic a prueba</b><span>Cuántos tocan el enlace de prueba.</span></li>
+      <li><b>Prueba iniciada</b><span>Cuántos empiezan los 7 días.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="s7">
+    <h2 id="s7">El volumen que esperamos atender</h2>
+    <div class="math">
+      <div><b>50 a 100</b><span>personas al día, según tu dato</span></div>
+      <div><b>1,500 a 3,000</b><span>conversaciones al mes</span></div>
+      <div><b>7,500 a 15,000</b><span>mensajes del agente al mes, con unos 5 por conversación (nuestro promedio)</span></div>
+    </div>
+    <p>Instagram y la web no pagan la tarifa por mensaje de WhatsApp.</p>
+  </section>
+
+  <section aria-labelledby="s8">
+    <h2 id="s8">Límites, sin letra chica</h2>
+    <ul class="points">
+      <li>Instagram solo deja escribir dentro de las 24 horas desde que la persona te habló. Por eso hay un solo seguimiento.</li>
+      <li>El agente suena natural, pero se presenta como asistente de IA y lo confirma si le preguntan. En California, además, la ley SB 1001 exige revelar que es un bot cuando se busca vender.</li>
+      <li>Tripy no da asesoría legal sobre permisos: el agente indica a qué tipo de autoridad preguntar.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s9">
+    <h2 id="s9">Lo que necesitamos de ti</h2>
+    <ul class="points">
+      <li>Acceso a la cuenta de Instagram para conectar el asistente.</li>
+      <li>Confirmar los países: en el chat hablaste de EE. UU., Canadá y Sudáfrica; en el audio, de EE. UU. y Reino Unido.</li>
+      <li>Confirmar si los pagos con Paddle ya están activos.</li>
+      <li>El enlace para agendar llamadas con flotas (hoy vemos tripydrivers.com/schedule).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s10" style="border-bottom:0">
+    <div class="price">
+      <h2 id="s10">Inversión</h2>
+      <p>Te la enviamos aparte.</p>
+    </div>
+  </section>
+
+  <div class="end">
+    <nav class="btns" aria-label="Probar la demo">
+      <a class="btn main" href="/instagram">Probar el DM</a>
+      <a class="btn" href="/preview#n=Marcus&amp;city=Miami&amp;car=Toyota-Camry">Ver la vista previa</a>
+      <a class="btn" href="/panel">Ver el panel</a>
+      <a class="btn" href="/">Ver la web con el chat</a>
+    </nav>
+    <p class="small">Demo preparada por IJV para Tripy. Los datos de ejemplo están rotulados como tales.</p>
+  </div>
+</main>
+</body>
+</html>

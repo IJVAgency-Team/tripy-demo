@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#060a1c">
+<title>Tripy · Simulador de Instagram (demo IJV)</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<!--
+  SIMULADOR DE INSTAGRAM · demo de Tripy (IJV Agency).
+  URL: sin parámetros = «Escríbele tú» (agente real, config.js) · ?e=private|hybrid|apps|company|fleet = ejemplo · &auto=1 = se reproduce solo.
+  Las direcciones salen SOLO de config.js (window.IJV_DEMO). Cada turno publica al panel con DemoVivo (mismo id de sesión).
+  Los ejemplos son ficticios, no llaman a la red y publican con id sim-<caso>.
+-->
+<style>
+@font-face{font-family:'Jakarta';src:url('assets/d8aeca813a9ab546-s.p.08ssgmy_tb90r.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'FrauncesT';src:url('assets/77325a6a4c36b5c4-s.p.0_0ql_rrmos9c.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--blue:#0c44fd;--blue-2:#5b7dff;--night:#060a1c;--panel:#0d1430;--line:#222d5c;--ink:#eef1ff;--mut:#9aa6d4;
+  --ig-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Jakarta',-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--night);overflow:hidden;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 620px at 50% 108%,rgba(12,68,253,.38),transparent 70%),radial-gradient(600px 400px at 8% -5%,rgba(12,68,253,.18),transparent 70%)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid #8aa4ff;outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(260px,310px) minmax(0,1fr) minmax(290px,350px);gap:24px;padding:16px 24px;align-items:stretch;max-width:1500px;margin:0 auto}
+.side,.ficha{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.stage{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+
+.brand{display:flex;align-items:center;gap:11px;margin:2px 0 18px}
+.brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 8px 24px rgba(12,68,253,.5)}
+.brand b{display:block;font-family:'FrauncesT',Georgia,serif;font-size:24px;font-weight:600;line-height:1;letter-spacing:-.01em}
+.brand small{color:var(--mut);font-size:12px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin:18px 0 8px;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{padding:9px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left;font-size:13px;font-weight:600}
+.switch small{display:block;color:var(--mut);font-weight:400;font-size:11.5px}
+.switch i{flex:none;width:36px;height:21px;border-radius:21px;background:#2b376b;position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked="true"] i{background:var(--blue)}
+.switch[aria-checked="true"] i::after{transform:translateX(15px)}
+label.field{display:block;font-size:12px;color:var(--mut)}
+label.field input{display:block;width:100%;margin-top:5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:600 14px 'Jakarta',sans-serif;padding:9px 12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{border-color:var(--blue-2)}
+.btn.main{background:var(--blue);border-color:var(--blue)}
+.cases{display:grid;gap:6px}
+.case{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;font-size:13px;font-weight:600}
+.case small{display:block;color:var(--mut);font-weight:400;font-size:11.5px}
+.case[aria-pressed="true"]{border-color:var(--blue-2);background:#142160}
+.hint{color:var(--mut);font-size:12px;line-height:1.5;margin:8px 0 0}
+.hint.warn{color:#ffc37a}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.ficha h1{font-family:'FrauncesT',Georgia,serif;font-size:21px;font-weight:600;margin:0 0 2px;line-height:1.2}
+.ficha .sub{color:var(--mut);font-size:12px;margin:0 0 14px}
+.prio{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:12px;background:#080d24;border:1px solid var(--line);margin-bottom:6px}
+.prio span{font-size:12px;color:var(--mut)}
+.badge{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:#2b376b;color:#fff;white-space:nowrap}
+dl{margin:0}
+.row{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #1b2450;font-size:13px;align-items:baseline}
+.row dt{color:var(--mut);font-size:12px}
+.row dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.row dd.empty{color:#5a669a;font-weight:400}
+.row.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,25%{background:rgba(12,68,253,.35)}100%{background:transparent}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:14px 0 4px}
+.steps span{font-size:10.5px;color:var(--mut);border-top:3px solid #2b376b;padding-top:6px;line-height:1.3}
+.steps span.on{border-color:var(--blue-2);color:var(--ink);font-weight:700}
+.today-list{margin:12px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.5}
+.today-list li{padding:9px 0;border-bottom:1px solid #1b2450}
+.today-list b{display:block;font-family:'FrauncesT',Georgia,serif;font-size:20px;font-weight:600}
+
+/* ---------- celular ---------- */
+.phone{width:min(390px,100%);height:min(844px,calc(100dvh - 28px));border-radius:46px;background:#000;border:1px solid #39436f;box-shadow:0 0 0 7px #10142a,0 0 0 8px #2a335c,0 40px 90px rgba(0,0,0,.6);position:relative;overflow:hidden;display:flex;flex-direction:column;font-family:var(--ig-ui);color:#f5f5f5}
+.status{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font-size:13px;font-weight:600;z-index:5;background:#000}
+.status svg{display:block}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+
+/* reel */
+.reel{position:absolute;inset:0;overflow:hidden;background:#04091f}
+.reel>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.reel::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.reel-top{position:absolute;z-index:2;top:8px;left:16px;right:16px;display:flex;justify-content:space-between;font-weight:700;font-size:20px;text-shadow:0 1px 8px #0008}
+.reel-hook{position:absolute;z-index:2;left:22px;right:22px;top:15%;font-family:'FrauncesT',Georgia,serif;font-size:33px;line-height:1.24;font-weight:600;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.reel-hook em{display:inline-block;margin-top:6px;line-height:1.15;font-style:normal;background:var(--blue);padding:0 8px 2px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rail{position:absolute;z-index:3;right:10px;bottom:92px;display:grid;gap:20px;justify-items:center}
+.rail button,.rail span{width:40px;height:40px;display:grid;place-items:center;filter:drop-shadow(0 1px 4px #000a)}
+.rail .hot{position:relative}
+.rail .hot::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #fff;opacity:0;animation:ring 2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}70%,100%{transform:scale(1.35);opacity:0}}
+.reel-info{position:absolute;z-index:3;left:14px;right:66px;bottom:58px;font-size:13.5px;line-height:1.38}
+.who{display:flex;align-items:center;gap:9px;margin-bottom:8px;font-weight:600}
+.who img{width:32px;height:32px;border-radius:50%;border:1.5px solid #fff}
+.who .follow{border:1px solid #fff9;border-radius:8px;padding:3px 10px;font-size:12px}
+.reel-bar{position:absolute;z-index:3;left:12px;right:12px;bottom:14px;height:36px;border:1px solid #fff5;border-radius:20px;padding:0 16px;text-align:left;font-size:13px;color:#e8e8e8;background:#0006}
+.dash{animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-70}}
+.bob{animation:bob .9s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(2px)}}
+
+/* comentarios */
+.sheet{position:absolute;z-index:8;inset:auto 0 0;height:68%;background:#1c1c1e;border-radius:18px 18px 0 0;display:flex;flex-direction:column;transform:translateY(104%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet h3{margin:0;font-size:14px;text-align:center;padding:14px 10px 12px;border-bottom:1px solid #333;position:relative}
+.sheet h3 button{position:absolute;right:12px;top:10px;font-size:20px;line-height:1;width:28px;height:28px;color:#aaa}
+.clist{flex:1;overflow-y:auto;padding:12px 14px}
+.cm{display:flex;gap:10px;margin-bottom:14px;font-size:13px;line-height:1.4;animation:pop .3s ease-out}
+.cm.reply{margin-left:40px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#7a85b8,#3d466e);display:grid;place-items:center;font-weight:700;font-size:13px;overflow:hidden}
+.av img{width:100%;height:100%}
+.cm.reply .av{width:26px;height:26px}
+.cm b{font-weight:600;font-size:12.5px;display:block}
+.cm small{color:#8e8e93;font-size:11.5px}
+.quick{display:flex;gap:8px;padding:8px 14px 0}
+.quick button{background:#2c2c2e;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600}
+.cbar{display:flex;gap:9px;align-items:center;padding:10px 12px 16px}
+.cbar input{flex:1;min-width:0;background:#000;border:1px solid #3a3a3c;border-radius:20px;color:#fff;font:14px var(--ig-ui);padding:9px 14px}
+.cbar button{color:#6f8bff;font-weight:700;font-size:14px}
+.note{padding:0 14px 6px;color:#ffc37a;font-size:12px}
+
+.banner{position:absolute;z-index:12;left:10px;right:10px;top:44px;display:flex;gap:10px;align-items:center;text-align:left;background:rgba(44,46,54,.96);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #000a;font-size:13px;line-height:1.35;animation:drop .45s cubic-bezier(.2,1.2,.3,1)}
+.banner img{width:38px;height:38px;border-radius:9px}
+.banner b{display:block}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:none}}
+
+/* DM */
+.dm-head{flex:none;display:flex;align-items:center;gap:10px;padding:6px 14px 10px;border-bottom:1px solid #1d1d1f}
+.dm-head button{font-size:26px;line-height:1;width:24px}
+.dm-head img{width:34px;height:34px;border-radius:50%}
+.dm-head .t{flex:1;min-width:0;line-height:1.2}
+.dm-head .t b{display:block;font-size:14.5px}
+.dm-head .t small{color:#a8a8a8;font-size:12px}
+.thread{flex:1;min-height:0;overflow-y:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
+.thread::-webkit-scrollbar{display:none}
+.thread>*{flex:none}
+.profile{text-align:center;padding:4px 0 10px}
+.profile img{width:76px;height:76px;border-radius:50%}
+.profile b{display:block;font-size:16px;margin-top:8px}
+.profile small{display:block;color:#a8a8a8;font-size:12px}
+.time{align-self:center;color:#8e8e93;font-size:11.5px;font-weight:600;margin:10px 0}
+.msg{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.msg .av{width:26px;height:26px}
+.msg .gap{width:26px;flex:none}
+.col{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:78%;min-width:0}
+.bubble{background:#262626;border-radius:20px;padding:9px 13px;font-size:14.5px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.bubble a{color:#8fb0ff;text-decoration:underline}
+.msg.out{justify-content:flex-end}
+.msg.out .col{align-items:flex-end}
+.msg.out .bubble{background:linear-gradient(160deg,#7b3df5,#3a55ff)}
+.msg.in+.msg.out,.msg.out+.msg.in{margin-top:8px}
+.new{animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(7px)}}
+.seen{align-self:flex-end;color:#8e8e93;font-size:11.5px;padding-right:4px}
+.pcard{display:block;width:232px;max-width:100%;border-radius:18px;overflow:hidden;background:#262626;text-decoration:none;color:#fff}
+.pcard .thumb{height:104px;background:linear-gradient(150deg,#061033,#0c44fd);display:flex;align-items:center;justify-content:center;gap:10px;font:600 19px 'FrauncesT',Georgia,serif;padding:0 12px;text-align:center}
+.pcard .meta{padding:9px 13px 11px;font-size:12.5px;line-height:1.35}
+.pcard .meta b{display:block;font-size:13.5px}
+.pcard .meta small{color:#a8a8a8;display:block}
+.tpl{background:#262626;border-radius:20px;overflow:hidden;width:262px;max-width:100%}
+.tpl p{margin:0;padding:10px 13px 11px;font-size:14px;line-height:1.38;white-space:pre-wrap}
+.tpl button,.tpl a{display:block;width:100%;text-align:center;padding:11px 8px;border-top:1px solid #3a3a3c;font-weight:600;font-size:14px;color:#fff;text-decoration:none}
+.typing .bubble{display:flex;gap:4px;padding:13px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#aaa;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1;transform:translateY(-3px)}}
+.errbox{align-self:center;text-align:center;font-size:12.5px;color:#ffb4a6;background:#2a1412;border:1px solid #5a2a22;border-radius:14px;padding:10px 14px;margin:8px 0;max-width:92%}
+.errbox button{display:inline-block;margin-top:6px;background:#fff;color:#111;border-radius:14px;padding:6px 16px;font-weight:700}
+.qrs{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:6px 12px 4px}
+.qrs button{border:1px solid #4a4a4e;border-radius:18px;padding:7px 13px;font-size:13px;font-weight:600}
+.qrs button:hover{background:#262626}
+.fab{flex:none;align-self:center;margin:6px 0;background:var(--blue);color:#fff;border-radius:20px;padding:9px 18px;font:700 13px 'Jakarta',sans-serif;box-shadow:0 8px 22px rgba(12,68,253,.55)}
+.composer{flex:none;display:flex;align-items:center;gap:8px;margin:6px 10px 14px;border:1px solid #363636;border-radius:24px;padding:4px 6px 4px 4px;min-height:44px}
+.composer .cam{flex:none;width:34px;height:34px;border-radius:50%;background:#3a55ff;display:grid;place-items:center}
+.composer textarea{flex:1;min-width:0;background:none;border:0;color:#fff;font:15px/1.35 var(--ig-ui);resize:none;height:22px;max-height:66px;padding:0;outline:none}
+.composer .send{color:#6f8bff;font-weight:700;font-size:14.5px;padding:0 8px}
+
+.mbtn,.close-drawer{display:none}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:1fr;padding:12px}
+  .drawer{position:fixed;z-index:40;inset:0;background:var(--night);overflow-y:auto;padding:16px 16px 40px;display:none}
+  .drawer.open{display:block}
+  .drawer .side,.drawer .ficha{overflow:visible;max-width:520px;margin:0 auto}
+  .drawer .ficha{margin-top:18px}
+  .mbtn{display:block;position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));right:14px;background:var(--blue);border-radius:20px;padding:8px 14px;font:700 12px 'Jakarta',sans-serif;box-shadow:0 6px 18px #000a}
+  .close-drawer{display:block;position:sticky;top:0;width:100%;max-width:520px;margin:0 auto 14px;z-index:2;background:var(--blue);border-color:var(--blue);padding:12px;text-align:center}
+}
+@media (min-width:1061px){.drawer{display:contents}.drawer .side{order:0}.stage{order:1}.drawer .ficha{order:2}}
+@media (max-width:720px){
+  .app{padding:0;gap:0}
+  .phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .status{justify-content:flex-start;padding:0;height:46px;visibility:hidden}
+  .banner{top:52px}
+  .composer textarea{font-size:16px}
+  .cbar input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<button class="mbtn" id="mbtn" type="button">Controles y ficha</button>
+
+<main class="app">
+  <div class="drawer" id="drawer">
+    <button class="btn close-drawer" id="closeDrawer" type="button">Volver al celular</button>
+
+    <aside class="side" aria-label="Controles de la demo">
+      <div class="brand">
+        <img src="assets/icon.svg" alt="">
+        <div><b>Tripy</b><small>Demo de Instagram · IJV Agency</small></div>
+      </div>
+
+      <div class="seg" role="group" aria-label="Modo">
+        <button type="button" id="mLive" aria-pressed="true">Escríbele tú</button>
+        <button type="button" id="mScript" aria-pressed="false">Ver ejemplos</button>
+      </div>
+      <button type="button" class="switch" id="today" role="switch" aria-checked="false">
+        <span>Así es hoy<small>El flujo actual, para comparar</small></span><i></i>
+      </button>
+
+      <section id="liveBox">
+        <h2>Agente real</h2>
+        <label class="field">Nombre del chofer en Instagram
+          <input id="name" type="text" maxlength="24" value="Marcus" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="btns">
+          <button type="button" class="btn main" id="goDm">Ir al DM</button>
+          <button type="button" class="btn" id="reset">Reiniciar</button>
+        </div>
+        <p class="hint" id="liveHint">Comenta «drive» en el reel o ve directo al DM. Escribe en inglés, como lo haría un chofer.</p>
+      </section>
+
+      <section id="scriptBox" hidden>
+        <h2>Ejemplos</h2>
+        <div class="cases" id="cases"></div>
+        <div class="btns">
+          <button type="button" class="btn main" id="play">Reproducir</button>
+          <button type="button" class="btn" id="next">Paso a paso</button>
+          <button type="button" class="btn" id="replay">Reiniciar</button>
+          <button type="button" class="btn" id="later" hidden>20 horas después</button>
+        </div>
+        <p class="hint">Conversaciones de ejemplo, con datos ficticios. Funcionan sin internet.</p>
+      </section>
+
+      <p class="hint" id="todayHint" hidden>Toca los botones del DM para recorrer el flujo de hoy. Los textos salen de la captura de ManyChat.</p>
+    </aside>
+
+    <aside class="ficha" aria-label="Lo que el agente entendió">
+      <div class="card" id="fichaCard">
+        <h1>Lo que el agente entendió</h1>
+        <p class="sub" id="fichaSub">Se llena turno a turno.</p>
+        <div class="prio"><span>Prioridad</span><b class="badge" id="prio">Por definir</b></div>
+        <dl id="rows"></dl>
+        <div class="steps" id="steps"><span>Conversando</span><span>Vista previa</span><span id="stepEnd">Enlace de prueba</span></div>
+        <div class="btns"><a class="btn" href="panel.html" target="_blank" rel="noopener">Abrir el panel</a></div>
+      </div>
+      <div class="card" id="todayCard" hidden>
+        <h1>Lo que pasa hoy</h1>
+        <p class="sub">Cifras de la captura de ManyChat del 27-dic.</p>
+        <ul class="today-list">
+          <li><b>84 enviados · 17,9 % abiertos · 14,3 % clic</b>Primer DM. De cada 10 que abren, unos 8 hacen clic: la fuga está en la apertura.</li>
+          <li><b>61 enviados · 57,4 % abiertos · 9,8 % clic</b>Seguimiento a las 20 horas.</li>
+          <li>El primer texto y la respuesta a «I drive Uber/Lyft» son el mismo.</li>
+          <li>Del chofer solo queda el botón que tocó.</li>
+          <li class="hint">Muestra chica. Los contadores de las ramas vienen de versiones distintas (103 enviados en una rama, 84 en el primer DM).</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="stage" aria-label="Instagram simulado">
+    <div class="phone">
+      <div class="status" aria-hidden="true">
+        <span>9:41</span>
+        <svg width="66" height="12" viewBox="0 0 66 12" fill="#fff"><path d="M0 8h3v4H0zM5 6h3v6H5zM10 3h3v9h-3zM15 0h3v12h-3zM25 4c4-4 10-4 14 0l-2 2c-3-3-7-3-10 0zm4 4c2-2 4-2 6 0l-3 3z"/><rect x="45" y="1" width="18" height="10" rx="3" fill="none" stroke="#fff"/><rect x="47" y="3" width="12" height="6" rx="1"/><path d="M64 4h2v4h-2z"/></svg>
+      </div>
+
+      <div class="screen" id="scrReel">
+        <div class="reel">
+          <svg class="scene" id="scene" viewBox="0 0 390 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración: un auto de noche en la ciudad"></svg>
+          <div class="reel-top"><span>Reels</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </div>
+          <div class="reel-hook">Your riders.<br>Your prices.<br><em>Your page.</em></div>
+          <div class="rail">
+            <span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/></svg></span>
+            <button type="button" class="hot" id="openComments" aria-label="Abrir comentarios"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M20.7 17A10 10 0 1 0 17 20.7L22 22z" stroke-linejoin="round"/></svg></button>
+            <span><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M22 3 10 14M22 3l-7 19-5-8-8-4z"/></svg></span>
+            <span><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+          </div>
+          <div class="reel-info">
+            <div class="who"><img src="assets/icon.svg" alt=""><span>tripydrivers</span><span class="follow">Follow</span></div>
+            Comment "drive" and we will show you a demo of your own booking website.
+          </div>
+          <button type="button" class="reel-bar" id="openBar">Add a comment…</button>
+        </div>
+        <div class="sheet" id="sheet" role="dialog" aria-label="Comentarios">
+          <h3>Comments<button type="button" id="closeSheet" aria-label="Cerrar comentarios">×</button></h3>
+          <div class="clist" id="clist"></div>
+          <div class="note" id="cnote" hidden>Escribe «drive» para que se active el mensaje.</div>
+          <div class="quick"><button type="button" id="quickDrive">drive</button></div>
+          <form class="cbar" id="cform">
+            <span class="av" id="meAv">M</span>
+            <input id="cinput" type="text" maxlength="80" placeholder="Add a comment for tripydrivers…" autocomplete="off">
+            <button type="submit">Post</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="screen" id="scrDm" hidden>
+        <div class="dm-head">
+          <button type="button" id="back" aria-label="Volver al reel">‹</button>
+          <img src="assets/icon.svg" alt="">
+          <div class="t"><b>tripydrivers</b><small>Tripy · Business chat</small></div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+          <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><rect x="2" y="6" width="15" height="12" rx="3"/><path d="m17 11 7-4v10l-7-4"/></svg>
+        </div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="qrs" id="qrs" hidden></div>
+        <button type="button" class="fab" id="fab" hidden></button>
+        <form class="composer" id="form">
+          <span class="cam" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></span>
+          <textarea id="input" rows="1" maxlength="600" placeholder="Message…" aria-label="Mensaje"></textarea>
+          <button type="submit" class="send" id="send" hidden>Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js" onerror="this.remove()"></script>
+<script src="shared.js"></script>
+<script src="demo-vivo.js" onerror="this.remove()"></script>
+<script>
+(function(){
+'use strict';
+var T = window.TRIPY;
+var DIR = window.IJV_DEMO || {};
+var $ = function(id){ return document.getElementById(id); };
+var REPLIES = ['Uber/Lyft', 'Both apps and private', 'Private rides only', 'For a company'];
+var TIMEOUT_MS = 30000;
+
+/* El simulador solo publica: el sondeo del feed y del panel es cosa del panel. */
+if (window.DemoVivo) window.DemoVivo.configurar({ slug: DIR.slug || 'tripy', feedUrl: '', panelUrl: '' });
+
+function apertura(n){
+  return 'Hey ' + n + ', want to see your own booking page? 🚗\nI\'m Tripy\'s AI assistant, I can put a preview together right here. First, how do you drive today?';
+}
+function uuid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function nombre(){
+  var v = $('name').value.replace(/[^\p{L}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  return v || 'Marcus';
+}
+
+/* ============ Ejemplos (sin red) ============ */
+function L(n, ciudad, auto){ return T.urlVistaPrevia({ n: n, city: ciudad, car: auto }); }
+var PRUEBA = 'https://tripydrivers.com/pricing';
+var LLAMADA = 'https://tripydrivers.com/schedule';
+var CASOS = {
+  private: {
+    titulo: 'Privados a tiempo completo', sub: 'Con permiso → prueba gratis', nombre: 'Denise',
+    pasos: [
+      { u: 'Private rides only', f: { perfil: 'private', etapa: 'talking', nombre: 'Denise' } },
+      { a: 'Nice, so your book of riders is already yours. When a regular wants a ride, how do they book you right now?' },
+      { u: 'They text me. Then we go back and forth on price and time, and sometimes I see it hours later', f: { nota: 'Reserva por texto; pierde tiempo negociando precio y hora' } },
+      { a: 'Those hours are where a ride slips away. On your page they see your price and only your free times. Want yours mocked up? Just your city and car.' },
+      { u: 'Atlanta, black Chevy Suburban', f: { ciudad: 'Atlanta', pais: 'US', auto: 'Chevy Suburban' } },
+      { a: 'Here\'s a sample of how yours could look:\n' + L('Denise', 'Atlanta', 'Chevy Suburban') + '\nDo you have the permit your city or state requires for private rides?', f: { etapa: 'preview_sent' } },
+      { u: 'Yes, all current. I do around 60 rides a month', f: { permiso: 'yes', viajes: '60' } },
+      { a: 'At about 60 a month I\'d go with Professional: $29, up to 100 confirmed trips, no commission. 7 days free, card required, and it renews unless you cancel.\n' + PRUEBA, f: { etapa: 'trial_link', nota: 'Con permiso, 60 viajes al mes; recibió la prueba' } },
+      { u: 'Cool, I\'ll set it up tonight' },
+      { a: 'Sounds good. Start with your rates and service area, then send your QR code to your regulars 👍' }
+    ],
+    despues: 'Denise, you said texts can sit for hours. Did you get your rates in, or did something stop you?'
+  },
+  hybrid: {
+    titulo: 'Apps y algunos privados', sub: 'Vista previa → prueba', nombre: 'Marcus',
+    pasos: [
+      { u: 'Both apps and private', f: { perfil: 'hybrid', etapa: 'talking', nombre: 'Marcus' } },
+      { a: 'So you\'re juggling the app queue and your own people. When a rider asks for your number, how do they book you after that?' },
+      { u: 'They text me but half of them never follow through, it takes forever to work out the price', f: { nota: 'Pierde pasajeros mientras calcula el precio por texto' } },
+      { a: 'Yeah, by the time you answer they\'ve opened Uber again. On your own page they see the price and book right there. Want a preview? Just tell me your city and car.' },
+      { u: 'Miami, Toyota Camry', f: { ciudad: 'Miami', pais: 'US', auto: 'Toyota Camry' } },
+      { a: 'Here\'s a sample, not a live page yet:\n' + L('Marcus', 'Miami', 'Toyota Camry') + '\nDo you have the permit your city or state requires for private rides?', f: { etapa: 'preview_sent' } },
+      { u: 'yeah got it last year', f: { permiso: 'yes' } },
+      { a: 'Good, that\'s the part that matters. Roughly how many private rides do you get in a month?' },
+      { u: 'maybe 15', f: { viajes: '15' } },
+      { a: 'At 15, Starter fits: $15 a month, up to 25 confirmed trips. 7 days free, card required, charged after that unless you cancel.\n' + PRUEBA, f: { etapa: 'trial_link', nota: 'Con permiso, 15 privados al mes; recibió la prueba' } }
+    ],
+    despues: 'Marcus, you said riders drop off while you work out the price. Want a hand setting your rates so the page does that part?'
+  },
+  apps: {
+    titulo: 'Solo Uber/Lyft, sin permiso', sub: 'Se orienta, sin venta', nombre: 'Jay',
+    pasos: [
+      { u: 'Uber/Lyft', f: { perfil: 'apps', etapa: 'talking', nombre: 'Jay' } },
+      { a: 'So you meet riders all day. When one enjoys the trip and wants you again, what happens?' },
+      { u: 'some ask for my number but I never know what to do with it', f: { nota: 'Le piden su número y no tiene cómo recibir reservas' } },
+      { a: 'That\'s a regular slipping by. With your own page they could pick a time and see your price. Want to see a sample? Your city and car.' },
+      { u: 'London, Prius', f: { ciudad: 'London', pais: 'GB', auto: 'Prius' } },
+      { a: 'This is how it could look:\n' + L('Jay', 'London', 'Prius') + '\nBefore anything, do you hold the licence your area requires for private hire?', f: { etapa: 'preview_sent' } },
+      { u: 'not sure tbh, I only do the app stuff', f: { permiso: 'unsure' } },
+      { a: 'That\'s step one, so sort it before any plan. In England, check with your local council or TfL. Rules vary and I can\'t give legal advice. Keep the preview and come back once it\'s clear.', f: { etapa: 'nurture', nota: 'No sabe si tiene licencia; no se le ofrece plan aún' } }
+    ],
+    despues: 'Jay, you weren\'t sure about the licence. Did you get a chance to check with TfL or your council?'
+  },
+  company: {
+    titulo: 'Trabaja para una empresa', sub: 'Quiere su propia cartera', nombre: 'Priya',
+    pasos: [
+      { u: 'For a company', f: { perfil: 'company', etapa: 'talking', nombre: 'Priya' } },
+      { a: 'Steady work, but those riders stay with the company. Do any of your own already book you directly?' },
+      { u: 'a few, they message me on WhatsApp and I\'ve double booked myself twice', f: { nota: 'Trabaja para empresa; se le cruzan reservas propias' } },
+      { a: 'Twice is stressful. On your own page riders only see your free times. Want a preview for your own list? Just your city and car.' },
+      { u: 'Manchester, Skoda Superb', f: { ciudad: 'Manchester', pais: 'GB', auto: 'Skoda Superb' } },
+      { a: 'Here\'s a sample of yours:\n' + L('Priya', 'Manchester', 'Skoda Superb') + '\nAre you licensed for private hire where you work?', f: { etapa: 'preview_sent' } },
+      { u: 'Yes, licensed with my council', f: { permiso: 'yes' } },
+      { a: 'Good. Worth a look at your company agreement on private clients too. How many of your own rides a month, roughly?' },
+      { u: 'around 30', f: { viajes: '30' } },
+      { a: 'Then Professional: $29, up to 100 confirmed trips, since Starter stops at 25. 7 days free, card required, renews unless you cancel.\n' + PRUEBA, f: { etapa: 'trial_link', nota: 'Con licencia, 30 viajes propios al mes; recibió la prueba' } }
+    ],
+    despues: 'Priya, you mentioned the double bookings. Want help adding your hours and days off so riders only see free times?'
+  },
+  fleet: {
+    titulo: 'Flota de 12 autos', sub: 'Pasa a llamada con el equipo', nombre: 'Carlos',
+    pasos: [
+      { u: 'We\'re a company in Dallas, 12 cars with drivers', f: { perfil: 'fleet', etapa: 'talking', nombre: 'Carlos', ciudad: 'Dallas', pais: 'US', auto: '12 autos' } },
+      { a: '12 cars is a different setup, so I won\'t push the solo plans on you. How do reservations reach you today?' },
+      { u: 'phone and email, my dispatcher types them into a spreadsheet', f: { nota: 'Flota de 12; reservas por teléfono y correo en una hoja' } },
+      { a: 'A spreadsheet gets tight at that size. Fleets are set up as a tailored pilot, worked out on a short call:\n' + LLAMADA, f: { etapa: 'call_link' } },
+      { u: 'ok, let me check my calendar' },
+      { a: 'Sure. Bring your driver count and a typical week of bookings, that\'ll make the call quicker.' }
+    ],
+    despues: 'Carlos, about your dispatcher\'s spreadsheet: did you find a slot for the call?'
+  }
+};
+
+/* ============ Estado ============ */
+var vista = 'live';          // 'live' | 'script' | 'today'
+var modoBase = 'live';
+var pantalla = 'reel';
+var live, guion, hoy;
+
+function nuevoVivo(){
+  return { id: 'simig_' + uuid(), gen: (live ? live.gen + 1 : 1), items: [{ t: 'time', text: 'Today 9:41 PM' }, { t: 'in', text: apertura(nombre()) }],
+    ficha: T.normalizarFicha({}), pendiente: false, primero: true, turnos: 0, t1: null, ctrl: null, respondidoQr: false };
+}
+function nuevoGuion(k){
+  var c = CASOS[k];
+  return { caso: k, gen: (guion ? guion.gen + 1 : 1), i: 0, items: [{ t: 'time', text: 'Today 9:41 PM' }, { t: 'in', text: apertura(c.nombre) }],
+    ficha: T.normalizarFicha({}), jugando: false, ocupado: false, turnos: 0, t1: null, despues: false, timers: [] };
+}
+function nuevoHoy(){
+  return { gen: (hoy ? hoy.gen + 1 : 1), rama: null, seguimiento: false, resp: null, items: [{ t: 'time', text: 'Today 9:41 PM' }, { t: 'dm1' }] };
+}
+function ctxActual(){ return vista === 'live' ? live : vista === 'script' ? guion : hoy; }
+
+/* ============ Pintado ============ */
+function enlazar(nodo, texto){
+  var re = /https?:\/\/[^\s<>"']+/g, m, ult = 0, urls = [];
+  while ((m = re.exec(texto))) {
+    var url = m[0].replace(/[.,;:!?)\]]+$/, '');
+    nodo.appendChild(document.createTextNode(texto.slice(ult, m.index)));
+    var a = el('a', '', url);
+    a.href = T.urlLocal(url); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    nodo.appendChild(a);
+    urls.push(url);
+    ult = m.index + url.length;
+  }
+  nodo.appendChild(document.createTextNode(texto.slice(ult)));
+  return urls;
+}
+function tarjetaPrevia(url){
+  var u;
+  try { u = new URL(url); } catch (e) { return null; }
+  if (!/\/preview(\.html)?$/.test(u.pathname)) return null;
+  var d = T.parsearVistaPrevia(u.hash);
+  var a = el('a', 'pcard');
+  a.href = T.urlLocal(url); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  var th = el('div', 'thumb', d.n ? 'Book a ride with ' + d.n : 'Your booking page');
+  var meta = el('div', 'meta');
+  meta.appendChild(el('b', '', (d.n ? d.n + '\'s' : 'Your') + ' booking page · preview'));
+  var det = [d.city, d.car].filter(Boolean).join(' · ');
+  if (det) meta.appendChild(el('small', '', det));
+  meta.appendChild(el('small', '', u.hostname));
+  a.appendChild(th); a.appendChild(meta);
+  return a;
+}
+function avatar(){
+  var s = el('span', 'av'), i = el('img');
+  i.src = 'assets/icon.svg'; i.alt = '';
+  s.appendChild(i);
+  return s;
+}
+function plantilla(texto, botones){
+  var box = el('div', 'tpl');
+  box.appendChild(el('p', '', texto));
+  botones.forEach(function(b){
+    var e;
+    if (b.href) { e = el('a', '', b.label); e.href = b.href; e.target = '_blank'; e.rel = 'noopener'; }
+    else { e = el('button', '', b.label); e.type = 'button'; e.disabled = !!b.off; e.addEventListener('click', b.click); }
+    box.appendChild(e);
+  });
+  return box;
+}
+
+/* Flujo actual, transcrito de la captura de ManyChat. */
+var HOY_DM1 = function(n){ return 'Good place to start, ' + n + ' 🙌\n\nYou already meet riders every day. With Tripy, they can book their next ride with you: your name, your prices, no commission per ride.\n\nSee what your page could look like 👇'; };
+var HOY_RAMAS = [
+  { b: 'I drive Uber/Lyft', t: HOY_DM1, c: 'See how it works' },
+  { b: 'I have clients', t: function(n){ return 'Nice, ' + n + ', that\'s the hardest part 👌\n\nNow let\'s get you out of the back-and-forth texting. Riders see your price, pick a time and send the booking. You just confirm it.\n\nTake a look 👇'; }, c: 'See an example' },
+  { b: 'Just curious', t: function(n){ return 'No problem, ' + n + ' 👌\n\nThe short version: your own booking page, with your brand, your rates and your schedule. No commission per ride.\n\nEverything\'s here, no commitment 👇'; }, c: 'Get the details' }
+];
+var HOY_SEG = [
+  { b: 'I got stuck', r: 'No worries! Tell me where you got stuck and I\'ll help you personally 🙌' },
+  { b: 'Still thinking', r: 'Totally fine! What\'s holding you back? Happy to answer anything.' },
+  { b: 'All set', r: 'Awesome! 🎉 Share your page with your next rider and you\'re in business.' }
+];
+
+var pintados = new WeakSet();
+function pintar(){
+  var c = ctxActual(), th = $('thread');
+  th.textContent = '';
+  var quien = vista === 'script' ? CASOS[guion.caso].nombre : nombre();
+  var perfil = el('div', 'profile');
+  var img = el('img'); img.src = 'assets/icon.svg'; img.alt = '';
+  perfil.appendChild(img);
+  perfil.appendChild(el('b', '', 'tripydrivers'));
+  perfil.appendChild(el('small', '', 'Instagram · Booking software for drivers'));
+  th.appendChild(perfil);
+
+  c.items.forEach(function(it, idx){
+    var nodo;
+    var nuevo = !pintados.has(it); pintados.add(it);
+    if (it.t === 'time') nodo = el('div', 'time', it.text);
+    else if (it.t === 'seen') nodo = el('div', 'seen', 'Seen');
+    else if (it.t === 'typing') {
+      nodo = el('div', 'msg in typing'); nodo.appendChild(avatar());
+      var col0 = el('div', 'col'), b0 = el('div', 'bubble');
+      b0.setAttribute('aria-label', 'Escribiendo');
+      b0.appendChild(el('i')); b0.appendChild(el('i')); b0.appendChild(el('i'));
+      col0.appendChild(b0); nodo.appendChild(col0);
+    } else if (it.t === 'err') {
+      nodo = el('div', 'errbox');
+      nodo.appendChild(el('div', '', it.text));
+      if (it.reintentar) {
+        var rb = el('button', '', 'Reintentar'); rb.type = 'button';
+        rb.addEventListener('click', it.reintentar);
+        nodo.appendChild(rb);
+      }
+    } else {
+      var sale = it.t === 'out';
+      var sigue = c.items[idx + 1] && !sale && /^(in|dm1|rama|seg|typing)$/.test(c.items[idx + 1].t);
+      nodo = el('div', 'msg ' + (sale ? 'out' : 'in'));
+      if (!sale) nodo.appendChild(sigue ? el('span', 'gap') : avatar());
+      var col = el('div', 'col');
+      if (it.t === 'in' || it.t === 'out') {
+        var b = el('div', 'bubble');
+        var urls = enlazar(b, it.text);
+        col.appendChild(b);
+        if (!sale) urls.forEach(function(u){ var p = tarjetaPrevia(u); if (p) col.appendChild(p); });
+      } else if (it.t === 'dm1') {
+        col.appendChild(plantilla(HOY_DM1(quien), HOY_RAMAS.map(function(r, i){
+          return { label: r.b, off: hoy.rama !== null, click: function(){ elegirRama(i); } };
+        })));
+      } else if (it.t === 'rama') {
+        col.appendChild(plantilla(HOY_RAMAS[it.i].t(quien), [{ label: HOY_RAMAS[it.i].c, href: T.urlLocal('https://' + T.HOST_DEMO + '/') }]));
+        col.appendChild(el('small', 'time', 'Abre la landing general'));
+      } else if (it.t === 'seg') {
+        col.appendChild(plantilla('Hey ' + quien + ', did you get to set up your page, or did you get stuck somewhere? 🙌', HOY_SEG.map(function(s, i){
+          return { label: s.b, off: hoy.resp !== null, click: function(){ responderSeg(i); } };
+        })));
+      }
+      nodo.appendChild(col);
+    }
+    if (nuevo) nodo.classList.add('new');
+    th.appendChild(nodo);
+  });
+  th.scrollTop = th.scrollHeight;
+  requestAnimationFrame(function(){ th.scrollTop = th.scrollHeight; });
+  controles();
+}
+
+function quitar(c, tipo){ c.items = c.items.filter(function(x){ return x.t !== tipo; }); }
+
+function controles(){
+  var vivo = vista === 'live', g = vista === 'script';
+  var qr = $('qrs'), fab = $('fab'), input = $('input');
+  qr.textContent = '';
+  var mostrarQr = vivo ? (live.turnos === 0 && !live.pendiente) : (g && guion.i === 0 && !guion.ocupado);
+  qr.hidden = !mostrarQr;
+  if (mostrarQr) REPLIES.forEach(function(r){
+    var b = el('button', '', r); b.type = 'button';
+    b.addEventListener('click', function(){ if (vivo) enviar(r); else paso(); });
+    qr.appendChild(b);
+  });
+  input.disabled = !vivo || live.pendiente;
+  input.placeholder = vivo ? 'Message…' : g ? 'Ejemplo reproducible' : 'Toca un botón del mensaje';
+  $('send').hidden = !(vivo && input.value.trim() && !live.pendiente);
+
+  fab.hidden = true;
+  if (g) {
+    var fin = guion.i >= CASOS[guion.caso].pasos.length;
+    if (fin && !guion.despues && !guion.ocupado) { fab.textContent = '20 horas después'; fab.hidden = false; }
+    else if (!fin && !guion.jugando && !guion.ocupado) { fab.textContent = '▶ Reproducir'; fab.hidden = false; }
+    $('play').textContent = guion.jugando ? 'Pausar' : (guion.i ? 'Continuar' : 'Reproducir');
+    $('play').disabled = fin;
+    $('next').disabled = fin || guion.jugando || guion.ocupado;
+    $('later').hidden = !(fin && !guion.despues);
+    $('later').disabled = guion.ocupado;
+  }
+  if (vista === 'today' && hoy.rama !== null && !hoy.seguimiento && !hoy.ocupado) { fab.textContent = '20 horas después'; fab.hidden = false; }
+  if (!fab.hidden) requestAnimationFrame(function(){ $('thread').scrollTop = $('thread').scrollHeight; });
+}
+
+/* ============ Ficha ============ */
+var FILAS = [['perfil','Perfil'],['permiso','Permiso'],['ciudad','Ciudad'],['auto','Auto'],['viajes','Viajes al mes'],['etapa','Etapa'],['nota','Nota']];
+var antes = {};
+function pintarFicha(){
+  var hoyV = vista === 'today';
+  $('fichaCard').hidden = hoyV; $('todayCard').hidden = !hoyV;
+  if (hoyV) return;
+  var c = ctxActual(), f = c.ficha, rows = $('rows'), clave = vista === 'live' ? c.id : 'sim-' + c.caso + c.gen;
+  if (antes.clave !== clave) antes = { clave: clave };
+  rows.textContent = '';
+  FILAS.forEach(function(par){
+    var k = par[0], v = f[k];
+    if (k === 'perfil' || k === 'permiso' || k === 'etapa') v = (v && v !== 'unknown') ? T.etiqueta(k, v) : '';
+    if (k === 'ciudad' && v && f.pais) v = v + ' · ' + f.pais;
+    var row = el('div', 'row');
+    row.appendChild(el('dt', '', par[1]));
+    row.appendChild(el('dd', v ? '' : 'empty', v || 'Todavía no'));
+    if (v && antes[k] !== v) row.classList.add('flash');
+    antes[k] = v;
+    rows.appendChild(row);
+  });
+  var p = (f.perfil && f.perfil !== 'unknown') || f.permiso === 'no' ? T.prioridad(f) : 'Por definir';
+  $('prio').textContent = p;
+  $('prio').style.background = T.color('prioridad', p);
+  var n = vista === 'live' ? nombre() : CASOS[c.caso].nombre;
+  $('fichaSub').textContent = (f.nombre || n) + ' · @' + handle(f.nombre || n) + ' · se llena turno a turno';
+  var nivel = !c.turnos ? -1 : f.etapa === 'trial_link' || f.etapa === 'call_link' ? 2 : f.etapa === 'preview_sent' || (f.etapa === 'nurture' && c.items.some(function(x){ return x.t === 'in' && x.text.indexOf('/preview') > -1; })) ? 1 : 0;
+  $('stepEnd').textContent = f.perfil === 'fleet' ? 'Enlace de llamada' : 'Enlace de prueba';
+  Array.prototype.forEach.call($('steps').children, function(s, i){ s.classList.toggle('on', i <= nivel); });
+}
+
+/* ============ Publicación al panel ============ */
+function publicar(id, c, quien, ultimo){
+  var D = window.DemoVivo;
+  if (!D) return;
+  var f = c.ficha;
+  var base = { id: id, origen: 'instagram', canal: 'instagram', nombre: f.nombre || quien, ultimo: ultimo, mensajes: c.turnos, idioma: 'en' };
+  if (c.t1 !== null) base.t_respuesta_s = c.t1;
+  try {
+    D.contactoEnVivo(base);
+    var hayAlgo = T.CAMPOS.some(function(k){ return f[k]; });
+    if (f.nombre || (f.perfil && f.perfil !== 'unknown')) {
+      D.ficha(Object.assign({}, base, { etapa: f.etapa || 'talking', calificacion: T.prioridad(f), resumen: f.nota }));
+    }
+    /* DemoVivo.ficha marca ficha:true; el objeto se publica después para que el panel lo lea entero. */
+    if (hayAlgo) D.publicar({ id: id, ficha: f });
+  } catch (e) { /* el panel nunca debe romper la conversación */ }
+}
+
+/* ============ Agente real ============ */
+function contexto(){
+  return '[Context: the opening message was already sent on Instagram to ' + nombre() + ': "' + apertura(nombre()).replace(/\n/g, ' ') +
+    '" with quick replies ' + REPLIES.join(' | ') + '. Do not greet or introduce yourself again.]';
+}
+function enviar(texto){
+  texto = String(texto || '').trim();
+  if (!texto || live.pendiente) return;
+  quitar(live, 'err'); quitar(live, 'seen');
+  live.items.push({ t: 'out', text: texto });
+  live.turnos++;
+  publicar(live.id, live, nombre(), texto);
+  pedir(texto);
+}
+function pedir(texto){
+  var c = live, gen = c.gen, ini = Date.now();
+  c.pendiente = true;
+  quitar(c, 'err');
+  var url = DIR.chat;
+  if (!url) { fallo(c, texto, 'El agente real todavía no está conectado (falta config.js). Puedes usar «Ver ejemplos».'); return; }
+  setTimeout(function(){
+    if (live !== c || c.gen !== gen || !c.pendiente) return;
+    quitar(c, 'seen'); quitar(c, 'typing');
+    c.items.push({ t: 'seen' }, { t: 'typing' });
+    if (vista === 'live') pintar();
+  }, 500);
+  if (vista === 'live') pintar();
+
+  var ctl = window.AbortController ? new AbortController() : null;
+  c.ctrl = ctl;
+  var reloj, tope = new Promise(function(_, no){
+    reloj = setTimeout(function(){ if (ctl) ctl.abort(); no(new Error('timeout')); }, TIMEOUT_MS);
+  });
+  var pet = fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: c.primero ? contexto() + '\n' + texto : texto, sessionId: c.id, channel: 'web' }),
+    cache: 'no-store',
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+
+  Promise.race([pet, tope]).then(function(j){
+    if (Array.isArray(j)) j = j[0];
+    var salida = String((j && j.output) || '').replace(/\[\[[^\]]*\]\]/g, '').trim();
+    if (!salida) throw new Error('vacio');
+    var espera = Math.max(0, 1100 - (Date.now() - ini));
+    setTimeout(function(){
+      if (live !== c || c.gen !== gen) return;
+      quitar(c, 'typing'); quitar(c, 'seen');
+      c.items.push({ t: 'in', text: salida });
+      c.pendiente = false; c.primero = false;
+      if (j.ficha && typeof j.ficha === 'object') c.ficha = T.fusionarFicha(c.ficha, j.ficha);
+      if (c.t1 === null) c.t1 = Math.round((Date.now() - ini) / 100) / 10;
+      publicar(c.id, c, nombre(), texto);
+      if (vista === 'live') { pintar(); pintarFicha(); $('input').focus({ preventScroll: true }); }
+    }, espera);
+  }).catch(function(){
+    if (live !== c || c.gen !== gen) return;
+    fallo(c, texto, 'No llegó la respuesta del agente.');
+  }).then(function(){ clearTimeout(reloj); });
+}
+function fallo(c, texto, aviso){
+  c.pendiente = false;
+  quitar(c, 'typing'); quitar(c, 'seen'); quitar(c, 'err');
+  c.items.push({ t: 'err', text: aviso, reintentar: function(){ if (!live.pendiente) pedir(texto); } });
+  if (vista === 'live') { pintar(); pintarFicha(); }
+}
+
+/* ============ Guiones ============ */
+function despuesDe(g, ms, fn){ g.timers.push(setTimeout(function(){ if (guion === g) fn(); }, ms)); }
+function parar(){ if (guion) { guion.timers.forEach(clearTimeout); guion.timers = []; guion.jugando = false; guion.ocupado = false; quitar(guion, 'typing'); } }
+function refrescarGuion(){ if (vista === 'script') { pintar(); pintarFicha(); } }
+function paso(){
+  var g = guion, c = CASOS[g.caso];
+  if (g.ocupado || g.i >= c.pasos.length) return;
+  var s = c.pasos[g.i];
+  g.ocupado = true;
+  function listo(){
+    if (s.f) g.ficha = T.fusionarFicha(g.ficha, s.f);
+    g.i++; g.ocupado = false;
+    var ult = '';
+    g.items.forEach(function(x){ if (x.t === 'out') ult = x.text; });
+    publicar('sim-' + g.caso, g, c.nombre, ult);
+    if (g.i >= c.pasos.length) g.jugando = false;
+    refrescarGuion();
+    if (g.jugando) {
+      var sig = c.pasos[g.i];
+      despuesDe(g, sig.u ? Math.min(3200, 1000 + (s.a || '').length * 14) : 500, paso);
+    }
+  }
+  if (s.u) {
+    despuesDe(g, 250, function(){
+      quitar(g, 'seen');
+      g.items.push({ t: 'out', text: s.u });
+      g.turnos++;
+      listo();
+    });
+  } else {
+    quitar(g, 'seen');
+    g.items.push({ t: 'seen' }, { t: 'typing' });
+    refrescarGuion();
+    var ms = Math.min(2200, 600 + s.a.length * 8);
+    despuesDe(g, ms, function(){
+      quitar(g, 'typing'); quitar(g, 'seen');
+      g.items.push({ t: 'in', text: s.a });
+      if (g.t1 === null) g.t1 = Math.round(ms / 100) / 10;
+      listo();
+    });
+  }
+  controles();
+}
+function veinteHoras(){
+  if (vista === 'today') { if (!hoy.seguimiento) { hoy.seguimiento = true; hoy.items.push({ t: 'time', text: 'Next day · 20 hours later' }, { t: 'seg' }); pintar(); } return; }
+  var g = guion, c = CASOS[g.caso];
+  if (g.despues || g.ocupado || g.i < c.pasos.length) return;
+  g.despues = true; g.ocupado = true;
+  quitar(g, 'seen');
+  g.items.push({ t: 'time', text: 'Next day · 20 hours later' }, { t: 'typing' });
+  refrescarGuion();
+  despuesDe(g, 1100, function(){
+    quitar(g, 'typing');
+    g.items.push({ t: 'in', text: c.despues });
+    g.ocupado = false;
+    refrescarGuion();
+  });
+}
+function reproducir(){
+  if (guion.jugando) { parar(); refrescarGuion(); return; }
+  if (guion.i >= CASOS[guion.caso].pasos.length) return;
+  guion.jugando = true;
+  if (!guion.ocupado) paso(); else controles();
+}
+function cargarCaso(k){
+  parar();
+  guion = nuevoGuion(k);
+  if (window.DemoVivo) window.DemoVivo.publicar({ id: 'sim-' + k, ficha: null, etapa: 'conversando', mensajes: 0, ultimo: '', calificacion: '', resumen: '' });
+  Array.prototype.forEach.call($('cases').children, function(b){ b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
+  cambiar('script');
+}
+
+/* ============ Así es hoy ============ */
+function elegirRama(i){
+  if (hoy.rama !== null) return;
+  var h = hoy;
+  h.rama = i; h.ocupado = true;
+  h.items.push({ t: 'out', text: HOY_RAMAS[i].b });
+  pintar();
+  setTimeout(function(){ if (hoy !== h) return; h.ocupado = false; h.items.push({ t: 'rama', i: i }); if (vista === 'today') pintar(); }, 600);
+}
+function responderSeg(i){
+  if (hoy.resp !== null) return;
+  var h = hoy;
+  h.resp = i;
+  h.items.push({ t: 'out', text: HOY_SEG[i].b });
+  pintar();
+  setTimeout(function(){ if (hoy !== h) return; h.items.push({ t: 'in', text: HOY_SEG[i].r }); if (vista === 'today') pintar(); }, 600);
+}
+
+/* ============ Navegación ============ */
+function mostrar(p){
+  pantalla = p;
+  $('scrReel').hidden = p !== 'reel';
+  $('scrDm').hidden = p !== 'dm';
+  if (p === 'dm') { quitarBanner(); pintar(); }
+}
+function cambiar(v){
+  if (vista === 'script' && v !== 'script') parar();
+  vista = v;
+  if (v !== 'today') modoBase = v;
+  $('mLive').setAttribute('aria-pressed', String(modoBase === 'live'));
+  $('mScript').setAttribute('aria-pressed', String(modoBase === 'script'));
+  $('today').setAttribute('aria-checked', String(v === 'today'));
+  $('liveBox').hidden = v !== 'live';
+  $('scriptBox').hidden = v !== 'script';
+  $('todayHint').hidden = v !== 'today';
+  quitarBanner();
+  $('sheet').classList.remove('open');
+  if (v === 'live' && live.turnos === 0) mostrar('reel'); else mostrar('dm');
+  pintarFicha();
+}
+
+/* ============ Reel y comentarios ============ */
+var timersReel = [];
+function handle(n){ return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '') + '.drives'; }
+function comentario(usuario, texto, opts){
+  var d = el('div', 'cm' + (opts && opts.reply ? ' reply' : ''));
+  if (opts && opts.tripy) d.appendChild(avatar()); else d.appendChild(el('span', 'av', usuario.charAt(0).toUpperCase()));
+  var t = el('div');
+  t.appendChild(el('b', '', usuario));
+  t.appendChild(document.createTextNode(texto));
+  t.appendChild(el('small', '', '  ' + ((opts && opts.cuando) || 'now')));
+  d.appendChild(t);
+  $('clist').appendChild(d);
+  $('clist').scrollTop = $('clist').scrollHeight;
+}
+function reiniciarReel(){
+  timersReel.forEach(clearTimeout); timersReel = [];
+  $('clist').textContent = '';
+  comentario('tripydrivers', 'Comment "drive" 👇 and check your message requests.', { tripy: true, cuando: 'Pinned' });
+  $('cinput').value = ''; $('cnote').hidden = true;
+  $('sheet').classList.remove('open');
+  $('meAv').textContent = nombre().charAt(0).toUpperCase();
+  quitarBanner();
+}
+function abrirComentarios(){ $('sheet').classList.add('open'); setTimeout(function(){ $('cinput').focus({ preventScroll: true }); }, 340); }
+function quitarBanner(){ var b = document.querySelector('.banner'); if (b) b.remove(); }
+function notificar(){
+  quitarBanner();
+  var b = el('button', 'banner'); b.type = 'button'; b.id = 'banner';
+  var i = el('img'); i.src = 'assets/icon.svg'; i.alt = '';
+  var t = el('div');
+  t.appendChild(el('b', '', 'Instagram · now'));
+  t.appendChild(document.createTextNode('tripydrivers sent you a message. Tap to open.'));
+  b.appendChild(i); b.appendChild(t);
+  b.addEventListener('click', function(){ $('sheet').classList.remove('open'); mostrar('dm'); });
+  document.querySelector('.phone').appendChild(b);
+}
+$('cform').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = $('cinput').value.trim();
+  if (!v) return;
+  comentario(handle(nombre()), v);
+  $('cinput').value = '';
+  var ok = /\bdrive\b/i.test(v);
+  $('cnote').hidden = ok;
+  if (!ok) return;
+  $('cinput').blur();
+  timersReel.push(setTimeout(function(){ comentario('tripydrivers', 'Sent you a DM, check your message requests 🙌', { tripy: true, reply: true }); }, 900));
+  timersReel.push(setTimeout(notificar, 1900));
+});
+
+/* ============ Escena del reel (SVG propio) ============ */
+(function escena(){
+  var semilla = 7;
+  function azar(){ semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; }
+  function edificios(base, alturaMin, alturaMax, color, luz, prob){
+    var s = '', x = -6;
+    while (x < 396) {
+      var w = 34 + Math.floor(azar() * 34), h = alturaMin + Math.floor(azar() * (alturaMax - alturaMin));
+      s += '<rect x="' + x + '" y="' + (base - h) + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>';
+      for (var yy = base - h + 10; yy < base - 8; yy += 15)
+        for (var xx = x + 6; xx < x + w - 7; xx += 11)
+          if (azar() < prob) s += '<rect x="' + xx + '" y="' + yy + '" width="4" height="6" fill="' + luz + '" opacity="' + (0.35 + azar() * 0.6).toFixed(2) + '"/>';
+      x += w + 2;
+    }
+    return s;
+  }
+  var s = '<defs>' +
+    '<linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03071a"/><stop offset=".52" stop-color="#0a1d63"/><stop offset=".72" stop-color="#1b4cf0"/></linearGradient>' +
+    '<linearGradient id="pista" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset="1" stop-color="#02040e"/></linearGradient>' +
+    '<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c63ff"/><stop offset="1" stop-color="#0a2aa8"/></linearGradient>' +
+    '<linearGradient id="faro" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>' +
+    '</defs>' +
+    '<rect width="390" height="760" fill="url(#cielo)"/>' +
+    '<circle cx="312" cy="96" r="24" fill="#e8eeff"/><circle cx="302" cy="90" r="22" fill="#071140"/>';
+  for (var i = 0; i < 40; i++) s += '<circle cx="' + Math.floor(azar() * 390) + '" cy="' + Math.floor(azar() * 250) + '" r="' + (azar() < 0.15 ? 1.6 : 0.8) + '" fill="#cdd8ff" opacity="' + (0.3 + azar() * 0.6).toFixed(2) + '"/>';
+  s += edificios(520, 120, 250, '#122a86', '#9db4ff', 0.25);
+  s += edificios(550, 60, 180, '#070f36', '#ffd98a', 0.3);
+  s += '<rect y="550" width="390" height="210" fill="url(#pista)"/><rect y="550" width="390" height="3" fill="#4d74ff" opacity=".7"/>' +
+    '<path class="dash" d="M0 650H390" stroke="#dbe4ff" stroke-width="5" stroke-dasharray="40 30" opacity=".45"/>' +
+    '<ellipse cx="180" cy="618" rx="150" ry="12" fill="#000" opacity=".6"/>' +
+    '<g class="bob">' +
+      '<path d="M312 568 392 548 392 626 312 586z" fill="url(#faro)"/>' +
+      '<path d="M46 596V566q0-14 16-17l38-6q30-42 74-43h34q44 1 74 45l26 6q14 4 14 20v25q0 8-9 8H55q-9 0-9-8z" fill="url(#chapa)"/>' +
+      '<path d="M112 543q26-31 62-33h9v36zM193 510h14q34 2 60 37l-74-1z" fill="#06103a"/>' +
+      '<path d="M118 541q22-24 46-28" stroke="#8fabff" stroke-width="2" fill="none" opacity=".7"/>' +
+      '<path d="M52 565h264" stroke="#7d9bff" stroke-width="1.6" opacity=".6"/>' +
+      '<rect x="311" y="558" width="10" height="11" rx="3" fill="#fff3c4"/><rect x="46" y="558" width="8" height="12" rx="3" fill="#ff5d6c"/>' +
+      '<image href="assets/icon.svg" x="170" y="566" width="30" height="30"/>' +
+    '</g>';
+  [100, 262].forEach(function(cx){
+    s += '<circle cx="' + cx + '" cy="603" r="26" fill="#03050f"/><circle cx="' + cx + '" cy="603" r="13" fill="#b9c6ee"/><circle cx="' + cx + '" cy="603" r="4" fill="#17214d"/>';
+  });
+  $('scene').innerHTML = s;
+})();
+
+/* ============ Controles ============ */
+function reiniciarVivo(){
+  if (live && live.ctrl) live.ctrl.abort();
+  live = nuevoVivo();
+  reiniciarReel();
+  $('input').value = '';
+  if (vista === 'live') { mostrar('reel'); pintarFicha(); }
+}
+$('openComments').addEventListener('click', abrirComentarios);
+$('openBar').addEventListener('click', abrirComentarios);
+$('closeSheet').addEventListener('click', function(){ $('sheet').classList.remove('open'); });
+$('quickDrive').addEventListener('click', function(){ $('cinput').value = 'drive'; $('cform').requestSubmit(); });
+$('back').addEventListener('click', function(){ if (vista !== 'live') return; mostrar('reel'); });
+$('goDm').addEventListener('click', function(){ mostrar('dm'); cerrarCajon(); });
+$('reset').addEventListener('click', function(){ reiniciarVivo(); cerrarCajon(); });
+$('name').addEventListener('change', function(){ $('name').value = nombre(); hoy = nuevoHoy(); reiniciarVivo(); });
+$('name').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('name').blur(); });
+$('mLive').addEventListener('click', function(){ cambiar('live'); });
+$('mScript').addEventListener('click', function(){ cargarCaso(guion.caso); });
+$('today').addEventListener('click', function(){ if (vista === 'today') cambiar(modoBase); else { hoy = nuevoHoy(); cambiar('today'); cerrarCajon(); } });
+$('play').addEventListener('click', function(){ cerrarCajon(); reproducir(); });
+$('next').addEventListener('click', function(){ cerrarCajon(); paso(); });
+$('replay').addEventListener('click', function(){ cargarCaso(guion.caso); cerrarCajon(); });
+$('later').addEventListener('click', function(){ cerrarCajon(); veinteHoras(); });
+$('fab').addEventListener('click', function(){
+  if (vista === 'today' || (guion && guion.i >= CASOS[guion.caso].pasos.length)) veinteHoras(); else reproducir();
+});
+$('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (vista !== 'live') return;
+  var v = $('input').value;
+  if (!v.trim() || live.pendiente) return;
+  $('input').value = ''; $('input').style.height = '';
+  enviar(v);
+});
+$('input').addEventListener('input', function(){
+  $('input').style.height = '';
+  if ($('input').scrollHeight > 26) $('input').style.height = Math.min(66, $('input').scrollHeight) + 'px';
+  $('send').hidden = !($('input').value.trim() && !live.pendiente);
+});
+$('input').addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); }
+});
+function cerrarCajon(){ $('drawer').classList.remove('open'); }
+$('mbtn').addEventListener('click', function(){ $('drawer').classList.add('open'); });
+$('closeDrawer').addEventListener('click', cerrarCajon);
+
+Object.keys(CASOS).forEach(function(k){
+  var b = el('button', 'case'); b.type = 'button'; b.dataset.k = k;
+  b.setAttribute('aria-pressed', 'false');
+  var t = el('span', '', CASOS[k].titulo);
+  t.appendChild(el('small', '', CASOS[k].sub));
+  b.appendChild(t);
+  b.addEventListener('click', function(){ cargarCaso(k); cerrarCajon(); });
+  $('cases').appendChild(b);
+});
+if (!DIR.chat) {
+  $('liveHint').textContent = 'El agente real todavía no está conectado (falta config.js). «Ver ejemplos» funciona igual.';
+  $('liveHint').classList.add('warn');
+}
+
+var q = new URLSearchParams(location.search);
+hoy = nuevoHoy();
+live = nuevoVivo();
+guion = nuevoGuion('private');
+reiniciarReel();
+var e0 = q.get('e');
+if (e0 && Object.prototype.hasOwnProperty.call(CASOS, e0)) {
+  cargarCaso(e0);
+  if (q.get('auto') === '1') setTimeout(reproducir, 600);
+} else {
+  pintarFicha();
+}
+})();
+</script>
+</body>
+</html>
